@@ -1,9 +1,18 @@
-import { buildAlphaNumericIndex, getAlphaNumericIndexAtPosition } from './AlphaNumericIndex';
+import {
+  buildAlphaNumericIndex,
+  getAdaptiveIndexRailLayout,
+  getAlphaNumericIndexAtPosition,
+  getAlphaNumericIndexAtProportion,
+} from './AlphaNumericIndex';
 
 declare const describe: (description: string, run: () => void) => void;
 declare const it: (description: string, run: () => void) => void;
-declare const expect: (actual: number | Array<{ label: string; targetId: string }>) => {
-  toEqual(expected: Array<{ label: string; targetId: string }>): void;
+declare const expect: (
+  actual: number | Array<{ label: string; targetId: string }> | { height: number; top: number }
+) => {
+  toEqual(
+    expected: Array<{ label: string; targetId: string }> | { height: number; top: number }
+  ): void;
   toBe(expected: number): void;
 };
 
@@ -47,5 +56,23 @@ describe('getAlphaNumericIndexAtPosition', () => {
   it('clamps pointer positions to the available entries', () => {
     expect(getAlphaNumericIndexAtPosition(-20, 0, 18, 100)).toBe(0);
     expect(getAlphaNumericIndexAtPosition(40, 1800, 18, 100)).toBe(99);
+  });
+});
+
+describe('getAlphaNumericIndexAtProportion', () => {
+  it('maps a position across the whole rail to a spread index entry', () => {
+    expect(getAlphaNumericIndexAtProportion(0, 100, 10)).toBe(0);
+    expect(getAlphaNumericIndexAtProportion(55, 100, 10)).toBe(5);
+    expect(getAlphaNumericIndexAtProportion(100, 100, 10)).toBe(9);
+  });
+});
+
+describe('getAdaptiveIndexRailLayout', () => {
+  it('centers a viewport-limited rail for tall lists', () => {
+    expect(getAdaptiveIndexRailLayout(1200, 60, 860)).toEqual({ height: 400, top: 260 });
+  });
+
+  it('keeps a short rail within the viewport bounds', () => {
+    expect(getAdaptiveIndexRailLayout(200, 60, 860)).toEqual({ height: 200, top: 60 });
   });
 });

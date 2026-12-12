@@ -1,4 +1,4 @@
-import { splitArtistCredits } from '../utils/artistCredits';
+import { getAlbumArtistName, getArtistGroupNames } from '../utils/artistCredits';
 
 export interface SyncedLyricLine {
   time: number;
@@ -128,19 +128,18 @@ export class MusicLibraryService {
   search(query: string): Track[] {
     const normalizedQuery = query.trim().toLocaleLowerCase();
     if (!normalizedQuery) return this.getTracks();
-    return this.library.tracks.filter((track) => (
-      track.name.toLocaleLowerCase().includes(normalizedQuery)
-      || track.artist.toLocaleLowerCase().includes(normalizedQuery)
-      || track.album.toLocaleLowerCase().includes(normalizedQuery)
-      || track.genre?.toLocaleLowerCase().includes(normalizedQuery)
-      || track.composer?.toLocaleLowerCase().includes(normalizedQuery)
-    ));
+    return this.library.tracks.filter(
+      (track) =>
+        track.name.toLocaleLowerCase().includes(normalizedQuery) ||
+        track.artist.toLocaleLowerCase().includes(normalizedQuery) ||
+        track.album.toLocaleLowerCase().includes(normalizedQuery) ||
+        track.genre?.toLocaleLowerCase().includes(normalizedQuery) ||
+        track.composer?.toLocaleLowerCase().includes(normalizedQuery)
+    );
   }
 
   getRecent(count = 20): Track[] {
-    return [...this.library.tracks]
-      .sort((a, b) => b.lastModified - a.lastModified)
-      .slice(0, count);
+    return [...this.library.tracks].sort((a, b) => b.lastModified - a.lastModified).slice(0, count);
   }
 
   getRecentlyPlayed(count = 20): Track[] {
@@ -169,13 +168,14 @@ export class MusicLibraryService {
     const artistsByName = new Map<string, Artist>();
 
     for (const track of this.library.tracks) {
-      const albumId = `${track.album.toLocaleLowerCase()}::${track.artist.toLocaleLowerCase()}`;
+      const albumArtist = getAlbumArtistName(track.artist, track.albumArtist);
+      const albumId = `${track.album.toLocaleLowerCase()}::${albumArtist.toLocaleLowerCase()}`;
       let album = albumsById.get(albumId);
       if (!album) {
         album = {
           id: this.generateId(albumId),
           name: track.album,
-          artist: track.artist,
+          artist: albumArtist,
           year: track.year,
           tracks: [],
         };
@@ -185,7 +185,7 @@ export class MusicLibraryService {
       if (!albumForArtist) continue;
       album.tracks.push(track);
 
-      splitArtistCredits(track.artist).forEach((artistName) => {
+      getArtistGroupNames(track.artist, track.albumArtist).forEach((artistName) => {
         const artistId = artistName.toLocaleLowerCase();
         let artist = artistsByName.get(artistId);
         if (!artist) {

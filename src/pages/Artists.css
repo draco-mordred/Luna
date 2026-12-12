@@ -289,20 +289,6 @@ html[data-android-app='true'] .artists-page .sort-direction .material-symbols-ou
     max-width: 60px;
   }
 
-  html[data-android-app='true'] .artists-page .page-header .shuffle-play-button {
-    gap: 4px;
-    padding: 0 6px;
-    font-size: 0.68rem;
-  }
-
-  html[data-android-app='true']
-    .artists-page
-    .page-header
-    .shuffle-play-button
-    .material-symbols-outlined {
-    font-size: 0.9rem;
-  }
-
   html[data-android-app='true'] .artists-page .sort-selector {
     gap: 3px;
     padding: 2px 4px;

@@ -184,6 +184,7 @@ const AudiomackPage = ({
           <form className='jamendo-search' onSubmit={handleSearch}>
             <span className='material-symbols-outlined' aria-hidden='true'>search</span>
             <input
+              name='audiomack-search'
               aria-label='Search Audiomack songs'
               value={query}
               onChange={(event) => setQuery(event.currentTarget.value)}
@@ -213,7 +214,13 @@ const AudiomackPage = ({
                       className={`jamendo-track-row ${isCurrent ? 'playing' : ''}`}
                       key={track.id}
                     >
-                      <img src={track.image || undefined} alt='' loading='lazy' />
+                      <img
+                        src={track.image || undefined}
+                        alt=''
+                        loading='lazy'
+                        width={48}
+                        height={48}
+                      />
                       <div className='jamendo-track-copy'>
                         <a href={track.url} target='_blank' rel='noreferrer' title={track.title}>
                           {track.title}

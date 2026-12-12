@@ -33,4 +33,30 @@ describe('buildSearchGroups', () => {
         ?.items.map(({ type, title }) => ({ type, title }))
     ).toEqual([{ type: 'composer', title: 'Ada Composer' }]);
   });
+
+  it('keeps featured track credits under their album artist in album and artist results', () => {
+    const featuredTrack: Track = {
+      ...composerTrack,
+      id: 'featured-track',
+      name: 'Featured Song',
+      artist: 'Artist One (feat. Artist Two)',
+      album: 'Featured Album',
+      albumArtist: 'Artist One',
+    };
+    const groups = buildSearchGroups([featuredTrack], 'Featured Album');
+
+    expect(
+      groups
+        .find((group) => group.title === 'Albums')
+        ?.items.map(({ title, subtitle }) => ({ title, subtitle }))
+    ).toEqual([{ title: 'Featured Album', subtitle: 'Artist One' }]);
+
+    const featuredArtistGroups = buildSearchGroups([featuredTrack], 'Artist Two');
+    expect(featuredArtistGroups.find((group) => group.title === 'Artists')?.items).toEqual([]);
+    expect(
+      featuredArtistGroups
+        .find((group) => group.title === 'Tracks')
+        ?.items.map(({ title }) => title)
+    ).toEqual(['Featured Song']);
+  });
 });

@@ -129,6 +129,7 @@ const JamendoPage = ({
           <form className='jamendo-search' onSubmit={handleSearch}>
             <span className='material-symbols-outlined' aria-hidden='true'>search</span>
             <input
+              name='jamendo-search'
               aria-label='Search Jamendo tracks'
               value={query}
               onChange={(event) => setQuery(event.currentTarget.value)}
@@ -157,7 +158,7 @@ const JamendoPage = ({
                       className={`jamendo-track-row ${isCurrent ? 'playing' : ''}`}
                       key={track.id}
                     >
-                      <img src={track.image} alt='' loading='lazy' />
+                      <img src={track.image} alt='' loading='lazy' width={48} height={48} />
                       <div className='jamendo-track-copy'>
                         <a href={track.shareurl} target='_blank' rel='noreferrer' title={track.name}>
                           {track.name}

@@ -297,6 +297,7 @@ const SyncPage = ({ tracks, playlists, lovedTrackIds }: SyncPageProps) => {
             <label className='sync-device-select'>
               <span>Android device</span>
               <select
+                name='sync-android-device'
                 value={selectedSerial}
                 onChange={(event) => setSelectedSerial(event.currentTarget.value)}
                 disabled={authorizedDevices.length === 0 || isSyncing}
@@ -358,6 +359,7 @@ const SyncPage = ({ tracks, playlists, lovedTrackIds }: SyncPageProps) => {
             </span>
             <input
               type='search'
+              name='sync-track-search'
               value={search}
               onChange={(event) => setSearch(event.currentTarget.value)}
               placeholder='Search tracks'
@@ -376,6 +378,7 @@ const SyncPage = ({ tracks, playlists, lovedTrackIds }: SyncPageProps) => {
             <label className='sync-track-row' key={track.id}>
               <input
                 type='checkbox'
+                name={`sync-track-${track.id}`}
                 checked={selectedTrackIds.has(track.id)}
                 onChange={() => toggleTrack(track.id)}
                 disabled={isSyncing}

@@ -19,6 +19,17 @@ html[data-android-app='true'] .play-bar.android-playbar.expanded .drag-indicator
 }
 
 html[data-android-app='true'] .android-now-playing-screen {
+  --anp-artwork-accent: var(--player-accent, var(--system-accent));
+  --anp-artwork-base: #102331;
+  --anp-scrim-color: #03080e;
+  --anp-contrast-shadow: rgba(0, 0, 0, 0.48);
+  --anp-focus-color: rgba(255, 255, 255, 0.85);
+  --anp-slider-fill-color: rgba(255, 255, 255, 0.88);
+  --anp-slider-track-color: rgba(255, 255, 255, 0.28);
+  --anp-default-art-start: #152e45;
+  --anp-default-art-end: #102331;
+  --anp-default-art-glow: rgba(86, 116, 135, 0.4);
+  --anp-default-art-foreground: rgba(255, 255, 255, 0.42);
   position: absolute;
   z-index: 1;
   inset: 0;
@@ -28,16 +39,70 @@ html[data-android-app='true'] .android-now-playing-screen {
   min-height: 100dvh;
   flex-direction: column;
   overflow: hidden;
-  background: color-mix(in srgb, var(--player-accent) 12%, #102331);
+  background: color-mix(in srgb, var(--anp-artwork-accent) 12%, var(--anp-artwork-base));
   color: #fff;
   isolation: isolate;
 }
 
+html[data-android-app='true'] .android-now-playing-screen.is-default-art {
+  --anp-artwork-accent: #567487;
+}
+
+html[data-android-app='true'][data-theme='light']
+  .android-now-playing-screen.is-default-art {
+  --anp-artwork-accent: var(--bg-tertiary);
+  --anp-artwork-base: var(--bg-primary);
+  --anp-default-art-start: var(--bg-tertiary);
+  --anp-default-art-end: var(--bg-primary);
+  --anp-default-art-glow: color-mix(in srgb, var(--bg-tertiary) 46%, transparent);
+  --anp-default-art-foreground: var(--text-tertiary);
+  --anp-scrim-color: var(--bg-primary);
+  --anp-contrast-shadow: transparent;
+  --anp-focus-color: var(--text-primary);
+  --anp-slider-fill-color: color-mix(in srgb, var(--text-primary) 78%, transparent);
+  --anp-slider-track-color: color-mix(in srgb, var(--text-primary) 22%, transparent);
+  color: var(--text-primary);
+}
+
+html[data-android-app='true'] .android-now-playing-screen::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: rgba(3, 11, 19, 0.12);
+  opacity: 0;
+  -webkit-backdrop-filter: blur(24px) saturate(135%);
+  backdrop-filter: blur(24px) saturate(135%);
+  content: '';
+  pointer-events: none;
+  transition: opacity 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html[data-android-app='true']
+  .android-now-playing-screen:is(.is-queue-open, .is-lyrics-open)::before {
+  opacity: 1;
+}
+
+html[data-android-app='true']
+  .android-now-playing-screen.is-queue-open:not(.is-queue-closing)::before {
+  transition-duration: 160ms;
+}
+
+html[data-android-app='true'] .android-now-playing-screen.is-queue-closing::before {
+  opacity: 0;
+  transition-delay: 280ms;
+}
+
+html[data-android-app='true'] .android-now-playing-screen.is-lyrics-closing::before {
+  opacity: 0;
+}
+
 html[data-android-app='true'] .android-now-playing-backdrop {
   position: absolute;
-  z-index: -1;
+  z-index: -2;
   inset: -2%;
   overflow: hidden;
+  background: var(--anp-artwork-base);
+  isolation: isolate;
   pointer-events: none;
 }
 
@@ -56,49 +121,129 @@ html[data-android-app='true'] .android-now-playing-background-image > img {
   filter: brightness(0.82) saturate(1.05);
 }
 
+html[data-android-app='true'] .track-image-crossfade .track-image-fallback {
+  position: absolute;
+  inset: 0;
+}
+
 html[data-android-app='true'] .android-now-playing-default-art {
   position: absolute;
   inset: 0;
   display: grid;
   place-items: center;
   background:
-    radial-gradient(circle at 50% 35%, rgba(86, 116, 135, 0.4), transparent 44%),
-    linear-gradient(160deg, #152e45, #102331 72%);
-  color: rgba(255, 255, 255, 0.42);
+    radial-gradient(circle at 50% 35%, var(--anp-default-art-glow), transparent 44%),
+    linear-gradient(160deg, var(--anp-default-art-start), var(--anp-default-art-end) 72%);
+  color: var(--anp-default-art-foreground);
 }
 
 html[data-android-app='true'] .android-now-playing-default-art .material-symbols-outlined {
   font-size: min(42vw, 220px);
 }
 
-html[data-android-app='true'] .android-now-playing-backdrop-tint,
 html[data-android-app='true'] .android-now-playing-backdrop-blur {
   position: absolute;
+  z-index: 1;
   inset: 0;
+  filter: blur(38px) saturate(1.35);
+  transform: scale(1.08);
 }
 
 html[data-android-app='true'] .android-now-playing-backdrop-tint {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--player-accent) 14%, rgba(5, 15, 30, 0.22)) 0%,
-    color-mix(in srgb, var(--player-accent) 8%, rgba(7, 18, 30, 0.05)) 39%,
-    color-mix(in srgb, var(--player-accent) 18%, rgba(14, 38, 48, 0.3)) 58%,
-    color-mix(in srgb, var(--player-accent) 22%, rgba(12, 35, 44, 0.68)) 100%
+    rgba(3, 8, 14, 0.14) 0%,
+    transparent 38%,
+    rgba(3, 8, 14, 0.08) 62%,
+    color-mix(in srgb, var(--anp-artwork-base) 58%, transparent) 100%
+  );
+  pointer-events: none;
+}
+
+html[data-android-app='true'] .android-now-playing-portrait-art {
+  position: absolute;
+  z-index: -1;
+  inset: -2%;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 48%,
+    rgba(0, 0, 0, 0.88) 56%,
+    rgba(0, 0, 0, 0.42) 65%,
+    transparent 76%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 48%,
+    rgba(0, 0, 0, 0.88) 56%,
+    rgba(0, 0, 0, 0.42) 65%,
+    transparent 76%
+  );
+  pointer-events: none;
+}
+
+html[data-android-app='true'][data-theme='light']
+  .android-now-playing-screen.is-default-art
+  .android-now-playing-backdrop-tint {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bg-primary) 8%, transparent) 0%,
+    transparent 44%,
+    color-mix(in srgb, var(--bg-primary) 20%, transparent) 100%
   );
 }
 
-html[data-android-app='true'] .android-now-playing-backdrop-blur {
-  inset: 40% 0 0;
+html[data-android-app='true'] .android-now-playing-content-scrim {
+  position: absolute;
+  z-index: 0;
+  inset: 28% 0 0;
   background: linear-gradient(
     180deg,
-    color-mix(in srgb, var(--player-accent) 8%, rgba(47, 76, 80, 0.04)) 0%,
-    color-mix(in srgb, var(--player-accent) 18%, rgba(47, 76, 80, 0.24)) 38%,
-    color-mix(in srgb, var(--player-accent) 20%, rgba(14, 34, 43, 0.58)) 100%
+    transparent 0%,
+    color-mix(in srgb, var(--anp-scrim-color) 12%, transparent) 28%,
+    color-mix(in srgb, var(--anp-scrim-color) 42%, transparent) 100%
   );
-  -webkit-backdrop-filter: blur(30px) saturate(135%);
-  backdrop-filter: blur(30px) saturate(135%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 38%);
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 38%);
+  pointer-events: none;
+}
+
+html[data-android-app='true'][data-theme='light']
+  .android-now-playing-screen.has-artwork {
+  --anp-scrim-color: #000;
+  --anp-contrast-shadow: rgba(0, 0, 0, 0.58);
+}
+
+html[data-android-app='true'][data-theme='light']
+  .android-now-playing-screen.has-artwork
+  .android-now-playing-content-scrim {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.2) 28%,
+    rgba(0, 0, 0, 0.58) 100%
+  );
+}
+
+html[data-android-app='true'] .android-now-playing-content :is(h1, p, span, button) {
+  text-shadow: 0 1px 2px var(--anp-contrast-shadow);
+}
+
+html[data-android-app='true']
+  .android-now-playing-content
+  :is(.material-symbols-outlined, .transport-icon, .play-pause-icon, .apple-volume-icon) {
+  filter: drop-shadow(0 1px 2px var(--anp-contrast-shadow));
+}
+
+html[data-android-app='true'][data-theme='light']
+  .android-now-playing-screen.is-default-art
+  .android-now-playing-content
+  :is(h1, p, span, button, .material-symbols-outlined, .transport-icon, .play-pause-icon, .apple-volume-icon) {
+  text-shadow: none;
+  filter: none;
 }
 
 html[data-android-app='true'] .android-now-playing-landscape-art {
@@ -129,17 +274,10 @@ html[data-android-app='true'] .android-now-playing-control-panel {
   padding: 10px 20px 5px;
   border: 0;
   border-radius: 5px;
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--player-accent) 20%, transparent),
-      color-mix(in srgb, var(--player-accent) 12%, transparent) 48%,
-      color-mix(in srgb, var(--player-accent) 16%, transparent)
-    ),
-    rgba(20, 39, 50, 0.3);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
-  -webkit-backdrop-filter: blur(15px) saturate(135%);
-  backdrop-filter: blur(15px) saturate(135%);
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   transform: translateX(-50%);
   isolation: isolate;
   transition:
@@ -148,28 +286,19 @@ html[data-android-app='true'] .android-now-playing-control-panel {
     border-radius 260ms ease;
 }
 
-html[data-android-app='true'] .android-now-playing-control-panel::before {
-    position: absolute;
-    z-index: -1;
-    top: -126px;
-    right: 0;
-    left: 0;
-    height: 126px;
-    background: linear-gradient( 180deg, 
-color-mix(in srgb, var(--player-accent) 100%, transparent), 
-color-mix(in srgb, var(--player-accent) 30%, rgba(20, 39, 50, 0.34)) );
-    backdrop-filter: blur(55px) saturate(87%) drop-shadow(10px 17px 26px 11px var(--player-accent));
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 95%);
-    content: '';
-    pointer-events: none;
+html[data-android-app='true'][data-theme='light']
+  .android-now-playing-screen.is-default-art
+  .android-now-playing-content
+  :is(h1, h2, h3, p, button, span) {
+  color: var(--text-primary);
 }
 
 html[data-android-app='true']
-  .android-now-playing-screen.is-queue-open
+  .android-now-playing-screen:is(.is-queue-open, .is-lyrics-open)
   .android-now-playing-control-panel {
-  background-color: rgba(20, 39, 50, 0.38);
-  -webkit-backdrop-filter: blur(15px) saturate(140%);
-  backdrop-filter: blur(15px) saturate(140%);
+  background-color: color-mix(in srgb, var(--anp-artwork-accent) 24%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 html[data-android-app='true'] .android-now-playing-track-row {
@@ -315,6 +444,52 @@ html[data-android-app='true'] .android-now-playing-track-copy p {
   }
 }
 
+@keyframes android-now-playing-lyrics-content-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes android-now-playing-lyrics-content-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes android-now-playing-progress-hide {
+  0% {
+    opacity: 1;
+    visibility: visible;
+  }
+  99% {
+    visibility: visible;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes android-now-playing-progress-show {
+  0% {
+    opacity: 0;
+    visibility: hidden;
+  }
+  1% {
+    visibility: visible;
+  }
+  100% {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
 html[data-android-app='true'] .android-now-playing-track-actions {
   display: flex;
   flex: 0 0 auto;
@@ -327,11 +502,12 @@ html[data-android-app='true'] .android-now-playing-bottom-action {
   position: relative;
   display: grid;
   width: 40px;
-  height: 44px;
+  height: 40px;
   flex: 0 0 auto;
   place-items: center;
   padding: 0;
   border: 0;
+  border-radius: 50%;
   background: transparent;
   color: rgba(255, 255, 255, 0.96);
   cursor: pointer;
@@ -381,7 +557,7 @@ html[data-android-app='true'] .android-now-playing-more-menu {
   bottom: calc(100% + 10px);
   z-index: 5;
   display: flex;
-  width: min(280px, calc(100vw - 48px));
+  width: min(320px, calc(100vw - 48px));
   max-height: min(62dvh, 520px);
   flex-direction: column;
   gap: 2px;
@@ -397,6 +573,8 @@ html[data-android-app='true'] .android-now-playing-more-menu {
 
 html[data-android-app='true'] .android-now-playing-more-menu button {
   display: flex;
+  width: 100%;
+  min-width: 0;
   min-height: 44px;
   align-items: center;
   gap: 12px;
@@ -407,6 +585,14 @@ html[data-android-app='true'] .android-now-playing-more-menu button {
   color: #fff;
   font: inherit;
   text-align: left;
+}
+
+html[data-android-app='true']
+  .android-now-playing-more-menu
+  button
+  > span:not(.material-symbols-outlined) {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 html[data-android-app='true'] .android-now-playing-more-menu button:active {
@@ -454,12 +640,20 @@ html[data-android-app='true'] .android-now-playing-volume input::-moz-range-thum
 
 html[data-android-app='true'] .android-now-playing-progress-input-wrap .mini-progress-bar:focus-visible,
 html[data-android-app='true'] .android-now-playing-volume input:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, 0.85);
+  outline: 2px solid var(--anp-focus-color);
   outline-offset: 6px;
 }
 
 html[data-android-app='true'] .android-now-playing-progress-input-wrap {
   width: 100%;
+}
+
+html[data-android-app='true'] .android-now-playing-screen .mini-progress-track {
+  background: var(--anp-slider-track-color);
+}
+
+html[data-android-app='true'] .android-now-playing-screen .mini-progress-track-fill {
+  background: var(--anp-slider-fill-color);
 }
 
 html[data-android-app='true'] .android-now-playing-time-row {
@@ -581,27 +775,34 @@ html[data-android-app='true'] .android-now-playing-play-pause:disabled {
 
 html[data-android-app='true'] .android-now-playing-volume {
   display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: row;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 12px;
+  gap: clamp(10px, 2.4vw, 16px);
   margin-bottom: clamp(30px, 5vh, 30px);
+  padding-inline: clamp(14px, 5vw, 34px);
+  box-sizing: border-box;
   color: rgba(255, 255, 255, 0.66);
 }
 
 html[data-android-app='true'] .android-now-playing-volume-toggle {
-display: grid;
-    width: 30px;
-    height: 25px;
-    flex: 0 0 18px;
-    place-items: center;
-    padding: 0px 4px 0px 2px;
-    border: 0;
-    background: transparent;
-    color: inherit;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
 }
 
 html[data-android-app='true'] .android-now-playing-volume-toggle .material-symbols-outlined,
 html[data-android-app='true'] .android-now-playing-volume-high {
-  font-size: 1rem;
+  font-size: 1.05rem;
   font-variation-settings:
     'FILL' 1,
     'wght' 450,
@@ -610,12 +811,20 @@ html[data-android-app='true'] .android-now-playing-volume-high {
 }
 
 html[data-android-app='true'] .android-now-playing-volume input {
-  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  flex: 1 1 0;
+  box-sizing: border-box;
   background: linear-gradient(
     to right,
-    rgba(255, 255, 255, 0.88) var(--anp-volume-level),
-    rgba(255, 255, 255, 0.28) var(--anp-volume-level)
+    var(--anp-slider-fill-color) var(--anp-volume-level),
+    var(--anp-slider-track-color) var(--anp-volume-level)
   );
+}
+
+html[data-android-app='true'] .android-now-playing-volume-high {
+  flex: 0 0 24px;
+  text-align: center;
 }
 
 html[data-android-app='true'] .android-now-playing-bottom-actions {
@@ -671,6 +880,7 @@ html[data-android-app='true'] .android-now-playing-output .audio-output-selector
   width: 44px;
   height: 44px;
   border: 0;
+  border-radius: 50%;
   background: transparent;
   box-shadow: none;
   color: rgba(255, 255, 255, 0.78);
@@ -819,20 +1029,6 @@ html[data-android-app='true'] .android-now-playing-queue-sheet-autoplay {
   border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-html[data-android-app='true'] .android-now-playing-lyrics-sheet {
-  max-height: min(78dvh, 720px);
-}
-
-html[data-android-app='true'] .android-now-playing-lyrics-text {
-  min-height: 0;
-  overflow: auto;
-  padding: 8px 2px 20px;
-  color: rgba(255, 255, 255, 0.94);
-  font-size: clamp(1.05rem, 4vw, 1.35rem);
-  line-height: 1.75;
-  white-space: pre-wrap;
-}
-
 @keyframes android-now-playing-sheet-in {
   from {
     opacity: 0;
@@ -895,7 +1091,7 @@ html[data-android-app='true'] .android-now-playing-screen .android-now-playing-p
 
 html[data-android-app='true'] .android-now-playing-screen .android-now-playing-volume-toggle .material-symbols-outlined,
 html[data-android-app='true'] .android-now-playing-screen .android-now-playing-volume-high {
-  font-size: 0.75rem;
+  font-size: 1.05rem;
 }
 
 html[data-android-app='true']
@@ -933,10 +1129,6 @@ html[data-android-app='true']
   > button
   .material-symbols-outlined {
   font-size: 1.0125rem;
-}
-
-html[data-android-app='true'] .android-now-playing-screen .android-now-playing-lyrics-text {
-  font-size: clamp(0.7875rem, 3vw, 1.0125rem);
 }
 
 html[data-android-app='true'] .android-now-playing-screen .android-now-playing-queue-heading h2 {
@@ -1065,7 +1257,7 @@ html[data-android-app='true']
 
   html[data-android-app='true'] .android-now-playing-transport {
     width: 52px;
-    height: 56px;
+    height: 52px;
   }
 
   html[data-android-app='true'] .android-now-playing-transport .transport-icon {
@@ -1177,14 +1369,14 @@ html[data-android-app='true']
   }
 
   html[data-android-app='true']
-    .android-now-playing-screen.is-queue-open
+    .android-now-playing-screen:is(.is-queue-open, .is-lyrics-open)
     .android-now-playing-track-copy
     h1 {
     font-size: clamp(0.98rem, 4.4vw, 1.15rem);
   }
 
   html[data-android-app='true']
-    .android-now-playing-screen.is-queue-open
+    .android-now-playing-screen:is(.is-queue-open, .is-lyrics-open)
     .android-now-playing-track-copy
     p {
     font-size: 0.88rem;
@@ -1200,6 +1392,7 @@ html[data-android-app='true']
     .android-now-playing-screen.is-queue-open
     .android-now-playing-icon-button {
     width: 34px;
+    height: 34px;
   }
 
   html[data-android-app='true'] .android-now-playing-queue-inline {
@@ -1209,13 +1402,7 @@ html[data-android-app='true']
     flex-direction: column;
     overflow: hidden;
     margin-bottom: 14px;
-    animation: android-now-playing-queue-open 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
-
-  html[data-android-app='true']
-    .android-now-playing-screen.is-queue-open:not(.is-queue-closing)
-    .android-now-playing-queue-inline {
-    animation-delay: 450ms;
+    animation: android-now-playing-queue-open 150ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 
   html[data-android-app='true']
@@ -1417,21 +1604,8 @@ html[data-android-app='true']
 }
 
 @media (orientation: landscape) and (max-width: 1200px) and (max-height: 600px) {
-  html[data-android-app='true'] .android-now-playing-screen {
-    background: #394b50;
-  }
-
-  html[data-android-app='true'] .android-now-playing-backdrop-tint {
-    background: rgba(0, 0, 0, 0.5);
-  }
-
-  html[data-android-app='true'] .android-now-playing-backdrop-blur {
-    inset: 0;
-    background: transparent;
-    -webkit-backdrop-filter: blur(26px) saturate(115%);
-    backdrop-filter: blur(26px) saturate(115%);
-    -webkit-mask-image: none;
-    mask-image: none;
+  html[data-android-app='true'] .android-now-playing-portrait-art {
+    display: none;
   }
 
   html[data-android-app='true'] .android-now-playing-landscape-art {
@@ -1496,7 +1670,7 @@ html[data-android-app='true']
 
   html[data-android-app='true'] .android-now-playing-icon-button {
     width: 32px;
-    height: 34px;
+    height: 32px;
   }
 
   html[data-android-app='true'] .android-now-playing-icon-button .material-symbols-outlined {
@@ -1519,7 +1693,7 @@ html[data-android-app='true']
 
   html[data-android-app='true'] .android-now-playing-transport {
     width: 42px;
-    height: 44px;
+    height: 42px;
   }
 
   html[data-android-app='true'] .android-now-playing-transport .transport-icon {
@@ -1548,7 +1722,7 @@ html[data-android-app='true']
 
   html[data-android-app='true'] .android-now-playing-bottom-action {
     width: 34px;
-    height: 32px;
+    height: 34px;
   }
 
   html[data-android-app='true'] .android-now-playing-bottom-action .material-symbols-outlined {
@@ -1566,7 +1740,7 @@ html[data-android-app='true']
 
   html[data-android-app='true'] .android-now-playing-output .audio-output-selector-toggle {
     width: 34px;
-    height: 32px;
+    height: 34px;
   }
 
   html[data-android-app='true']
@@ -1684,7 +1858,7 @@ html[data-android-app='true']
     overflow: hidden;
     padding: 0 0 8px clamp(14px, 2vw, 24px);
     border-left: 1px solid rgba(255, 255, 255, 0.16);
-    animation: android-now-playing-landscape-queue-open 280ms ease-out both;
+    animation: android-now-playing-landscape-queue-open 150ms ease-out both;
   }
 
   html[data-android-app='true']
@@ -1971,7 +2145,7 @@ html[data-android-app='true']
   html[data-android-app='true']
     .android-now-playing-screen.is-queue-open:not(.is-queue-closing)
     .android-now-playing-track-row {
-    animation: android-now-playing-track-row-up 450ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: android-now-playing-track-row-up 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 
   html[data-android-app='true']
@@ -1983,7 +2157,7 @@ html[data-android-app='true']
   html[data-android-app='true']
     .android-now-playing-screen.is-queue-open:not(.is-queue-closing)
     .android-now-playing-queue-overlay {
-    animation: android-now-playing-queue-overlay-open 280ms ease 450ms both;
+    animation: android-now-playing-queue-overlay-open 150ms ease both;
   }
 
   html[data-android-app='true']
@@ -1996,7 +2170,7 @@ html[data-android-app='true']
   html[data-android-app='true']
     .android-now-playing-screen.is-queue-open:not(.is-queue-closing)
     .android-now-playing-queue-sheet {
-    animation: android-now-playing-sheet-in 280ms cubic-bezier(0.2, 0.8, 0.2, 1) 450ms both;
+    animation: android-now-playing-sheet-in 150ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 
   html[data-android-app='true']
@@ -2012,6 +2186,12 @@ html[data-android-app='true']
   html[data-android-app='true'] .android-now-playing-screen *::after {
     animation-duration: 0.01ms;
     transition-duration: 0.01ms;
+  }
+
+  html[data-android-app='true']
+    .android-now-playing-screen
+    .android-now-playing-lyrics-scroll.is-synced {
+    scroll-behavior: auto;
   }
 
   html[data-android-app='true']
@@ -2106,7 +2286,7 @@ html[data-android-app='true']
     margin: 0;
     padding: 0;
     border-left: 0;
-    animation: android-now-playing-queue-open 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: android-now-playing-queue-open 150ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 
   html[data-android-app='true']
@@ -2196,14 +2376,14 @@ html[data-android-app='true']
 
 @media (max-width: 600px) and (orientation: portrait) {
   html[data-android-app='true']
-    .android-now-playing-screen.is-queue-open
+    .android-now-playing-screen:is(.is-queue-open, .is-lyrics-open)
     .android-now-playing-track-copy
     h1 {
     font-size: clamp(0.735rem, 3.3vw, 0.8625rem);
   }
 
   html[data-android-app='true']
-    .android-now-playing-screen.is-queue-open
+    .android-now-playing-screen:is(.is-queue-open, .is-lyrics-open)
     .android-now-playing-track-copy
     p {
     font-size: 0.66rem;
@@ -2351,18 +2531,6 @@ html[data-android-app='true']
     transform: none;
   }
 
-  html[data-android-app='true']
-    .android-now-playing-screen:not(.is-queue-open)
-    .android-now-playing-control-panel::before {
-        top: 50%;
-        right: auto;
-        left: 53%;
-        width: 66.266667vw;
-        height: 97dvh;
-        transform: translate(-50%, -50%);
-        background: transparent;
-  }
-
   html[data-android-app='true'] .android-now-playing-bottom-actions {
         margin: 25px 0px -45px 0px;
     }
@@ -2381,7 +2549,7 @@ html[data-android-app='true']
   left: 12px;
   z-index: 10002;
   --anp-menu-scale: 1;
-  width: min(256px, calc(100vw - 24px));
+  width: min(320px, calc(100vw - 24px));
   max-height: min(72dvh, 360px);
   gap: calc(1px * var(--anp-menu-scale));
   overflow-x: hidden;
@@ -2510,17 +2678,14 @@ html[data-android-app='true']
   }
 }
 
-@media (orientation: portrait) {
+@media (orientation: portrait), (orientation: landscape) {
   html[data-android-app='true']
     .android-now-playing-screen.is-lyrics-open
     .android-now-playing-content {
     align-items: stretch;
     justify-content: flex-start;
-    max-width: none;
-    align-self: stretch;
     overflow: hidden;
-    padding: calc(var(--anp-safe-top, env(safe-area-inset-top, 0px)) + 42px)
-      max(28px, 7.5vw)
+    padding: calc(var(--anp-safe-top, env(safe-area-inset-top, 0px)) + 0px) 22px
       var(--anp-safe-bottom, env(safe-area-inset-bottom, 0px));
   }
 
@@ -2531,10 +2696,10 @@ html[data-android-app='true']
     width: 100vw;
     min-height: 0;
     flex: 1 1 0;
+    overflow: hidden;
     margin: 0;
-    padding: 10px 20px 5px;
-    border-radius: 0;
-    background: transparent;
+    padding: 14px 14px 10px;
+    border-radius: 5px;
     box-shadow: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
@@ -2542,9 +2707,15 @@ html[data-android-app='true']
   }
 
   html[data-android-app='true']
-    .android-now-playing-screen.is-lyrics-open
-    .android-now-playing-control-panel::before {
-    display: none;
+    .android-now-playing-screen.is-lyrics-open:not(.is-lyrics-closing)
+    .android-now-playing-track-row {
+    animation: android-now-playing-track-row-up 450ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  html[data-android-app='true']
+    .android-now-playing-screen.is-lyrics-closing
+    .android-now-playing-track-row {
+    animation: android-now-playing-track-row-down 450ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 
   html[data-android-app='true']
@@ -2585,30 +2756,6 @@ html[data-android-app='true']
 
   html[data-android-app='true']
     .android-now-playing-screen.is-lyrics-open
-    .android-now-playing-queue-current-art {
-    display: block;
-    width: clamp(56px, 16vw, 72px);
-    height: clamp(56px, 16vw, 72px);
-    flex: 0 0 clamp(56px, 16vw, 72px);
-    border-radius: 10px;
-  }
-
-  html[data-android-app='true']
-    .android-now-playing-screen.is-lyrics-open
-    .android-now-playing-track-copy
-    h1 {
-    font-size: clamp(0.95rem, 4.4vw, 1.15rem);
-  }
-
-  html[data-android-app='true']
-    .android-now-playing-screen.is-lyrics-open
-    .android-now-playing-track-copy
-    p {
-    font-size: clamp(0.85rem, 3.8vw, 1rem);
-  }
-
-  html[data-android-app='true']
-    .android-now-playing-screen.is-lyrics-open
     .android-now-playing-track-actions {
     gap: 4px;
   }
@@ -2626,9 +2773,32 @@ html[data-android-app='true']
     box-sizing: border-box;
     padding: clamp(10px, 2vh, 18px) clamp(10px, 2.5vw, 18px);
     border-radius: 16px;
-    background: rgba(12, 20, 30, 0.14);
-    -webkit-backdrop-filter: blur(20px) saturate(135%);
-    backdrop-filter: blur(20px) saturate(135%);
+    /* background: rgba(12, 20, 30, 0.14); */
+    background: transparent;
+    animation: android-now-playing-lyrics-content-in 450ms
+      cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  html[data-android-app='true']
+    .android-now-playing-screen.is-lyrics-closing
+    .android-now-playing-lyrics-content {
+    animation: android-now-playing-lyrics-content-out 450ms
+      cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  html[data-android-app='true']
+    .android-now-playing-screen.is-lyrics-open
+    .android-now-playing-lyrics-progress-region
+    .android-now-playing-progress {
+    animation: android-now-playing-progress-hide 450ms ease both;
+    pointer-events: none;
+  }
+
+  html[data-android-app='true']
+    .android-now-playing-screen.is-lyrics-closing
+    .android-now-playing-lyrics-progress-region
+    .android-now-playing-progress {
+    animation: android-now-playing-progress-show 450ms ease both;
   }
 
   html[data-android-app='true']
@@ -2675,7 +2845,7 @@ html[data-android-app='true']
     display: flex;
     flex-direction: column;
     gap: clamp(10px, 0.8vh, 40px);
-    padding: 8px 0 20px;
+    padding: 0;
     mask-image: linear-gradient(
       to bottom,
       transparent 0%,
@@ -2695,8 +2865,21 @@ html[data-android-app='true']
 
   html[data-android-app='true']
     .android-now-playing-screen.is-lyrics-open
+    .android-now-playing-lyrics-scroll.is-synced::before,
+  html[data-android-app='true']
+    .android-now-playing-screen.is-lyrics-open
+    .android-now-playing-lyrics-scroll.is-synced::after {
+    content: '';
+    flex: 0 0 50%;
+  }
+
+  html[data-android-app='true']
+    .android-now-playing-screen.is-lyrics-open
     .android-now-playing-synced-line {
+    box-sizing: border-box;
+    flex: 0 0 auto;
     margin: 0;
+    padding-inline: 8px;
     color: rgba(255, 255, 255, 0.34);
     font-size: clamp(1rem, 4.8vw, 1.3rem);
     font-weight: 650;
@@ -2704,8 +2887,17 @@ html[data-android-app='true']
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     transition:
-      color 260ms ease,
-      opacity 260ms ease;
+      color 420ms ease,
+      opacity 420ms ease,
+      transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      filter 420ms ease;
+    will-change: transform, opacity;
+  }
+
+  html[data-android-app='true']
+    .android-now-playing-screen.is-lyrics-open
+    .android-now-playing-synced-line-text {
+    display: block;
   }
 
   html[data-android-app='true']
@@ -2719,6 +2911,7 @@ html[data-android-app='true']
     .android-now-playing-synced-line.is-active {
     color: #fff;
     font-size: clamp(1.1rem, 5vw, 1.4rem);
+    transform: scale(1.015);
   }
 
   html[data-android-app='true']
@@ -2741,14 +2934,325 @@ html[data-android-app='true']
   }
 
   html[data-android-app='true']
-    .android-now-playing-screen.is-synced-lyrics
-    .android-now-playing-volume {
-    visibility: hidden;
-  }
-
-  html[data-android-app='true']
     .android-now-playing-screen.is-lyrics-open
     .android-now-playing-bottom-actions {
     flex: 0 0 auto;
+  }
+}
+
+html[data-android-app='true'] .android-now-playing-screen {
+  --anp-display-closed-content-bottom: calc(
+    var(--anp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 42px
+  );
+  --anp-display-closed-panel-bottom: 5px;
+  --anp-display-closed-track-gap: clamp(24px, 4.5vh, 42px);
+  --anp-display-closed-controls-gap: clamp(35px, 7vh, 34px);
+  --anp-display-closed-volume-gap: clamp(30px, 5vh, 30px);
+  --anp-display-closed-actions-margin: 0;
+}
+
+@media (min-width: 601px) {
+  html[data-android-app='true'] .android-now-playing-screen {
+    --anp-display-closed-content-bottom: calc(
+      var(--anp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 48px
+    );
+    --anp-display-closed-track-gap: clamp(24px, 4vh, 38px);
+    --anp-display-closed-controls-gap: clamp(32px, 5vh, 48px);
+    --anp-display-closed-volume-gap: clamp(24px, 4vh, 36px);
+  }
+}
+
+@media (min-width: 601px) and (min-height: 600px) {
+  html[data-android-app='true'] .android-now-playing-screen {
+    --anp-display-closed-content-bottom: var(--anp-safe-bottom, env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 600px) and (orientation: portrait), (min-width: 600px) {
+  html[data-android-app='true'] .android-now-playing-screen {
+    --anp-display-closed-content-bottom: var(--anp-safe-bottom, env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-height: 700px) {
+  html[data-android-app='true'] .android-now-playing-screen {
+    --anp-display-closed-content-bottom: calc(
+      var(--anp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 18px
+    );
+    --anp-display-closed-track-gap: 5px;
+    --anp-display-closed-controls-gap: 5px;
+    --anp-display-closed-volume-gap: 5px;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 1200px) and (max-height: 600px) {
+  html[data-android-app='true'] .android-now-playing-screen {
+    --anp-display-closed-content-bottom: calc(
+      var(--anp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 60px
+    );
+    --anp-display-closed-panel-bottom: clamp(8px, 2vh, 12px);
+    --anp-display-closed-track-gap: 15px;
+    --anp-display-closed-controls-gap: 15px;
+    --anp-display-closed-volume-gap: 15px;
+    --anp-display-closed-actions-margin: 25px 0 -45px;
+  }
+}
+
+html[data-android-app='true'] .android-now-playing-screen.is-display-open .android-now-playing-content {
+  padding-bottom: var(--anp-display-closed-content-bottom);
+}
+
+html[data-android-app='true']
+  .android-now-playing-screen.is-display-open
+  .android-now-playing-control-panel {
+  min-height: 0;
+  padding-bottom: var(--anp-display-closed-panel-bottom);
+}
+
+html[data-android-app='true'] .android-now-playing-screen.is-display-open .android-now-playing-track-row {
+  margin-bottom: var(--anp-display-closed-track-gap);
+}
+
+html[data-android-app='true'] .android-now-playing-screen.is-display-open .android-now-playing-controls {
+  margin-bottom: var(--anp-display-closed-controls-gap);
+}
+
+html[data-android-app='true'] .android-now-playing-screen.is-display-open .android-now-playing-volume {
+  margin-bottom: var(--anp-display-closed-volume-gap);
+}
+
+html[data-android-app='true']
+  .android-now-playing-screen.is-display-open
+  .android-now-playing-bottom-actions {
+  margin: var(--anp-display-closed-actions-margin);
+}
+
+html[data-android-app='true'] .android-now-playing-screen.is-display-open .android-now-playing-display-stack {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+html[data-android-app='true'] .android-now-playing-screen.is-display-open .android-now-playing-display-layer {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform: translateY(8px) scale(0.99);
+}
+
+html[data-android-app='true']
+  .android-now-playing-screen.is-display-open
+  .android-now-playing-display-layer.is-front {
+  z-index: 3;
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  animation: android-now-playing-display-layer-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+html[data-android-app='true']
+  .android-now-playing-screen.is-display-open
+  .android-now-playing-display-layer.is-closing {
+  z-index: 3;
+  visibility: visible;
+  pointer-events: none;
+  animation: android-now-playing-display-layer-out 180ms ease both;
+}
+
+html[data-android-app='true']
+  .android-now-playing-screen.is-queue-closing
+  .android-now-playing-queue-layer.is-closing {
+  animation-duration: 280ms;
+}
+
+html[data-android-app='true']
+  .android-now-playing-screen.is-lyrics-closing
+  .android-now-playing-lyrics-layer.is-closing {
+  animation-duration: 450ms;
+}
+
+html[data-android-app='true']
+  .android-now-playing-screen.is-display-open
+  .android-now-playing-queue-layer {
+  display: flex;
+}
+
+html[data-android-app='true']
+  .android-now-playing-screen.is-display-open
+  .android-now-playing-queue-overlay {
+  transition:
+    opacity 180ms ease,
+    visibility 0s linear 0s;
+}
+
+html[data-android-app='true']
+  .android-now-playing-screen.is-display-open
+  .android-now-playing-queue-overlay.is-behind {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  animation: none;
+  transition:
+    opacity 180ms ease,
+    visibility 0s linear 180ms;
+}
+
+html[data-android-app='true']
+  .android-now-playing-screen.is-display-open
+  .android-now-playing-queue-inline {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 0;
+  margin: 0;
+  animation: none;
+}
+
+html[data-android-app='true']
+  .android-now-playing-screen.is-display-open
+  .android-now-playing-lyrics-content {
+  animation: none;
+}
+
+html[data-android-app='true']
+  .android-now-playing-screen.is-display-open
+  .android-now-playing-display-stack
+  .android-now-playing-progress {
+  flex: 0 0 auto;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  animation: none;
+  transition:
+    opacity 140ms ease,
+    visibility 0s linear 140ms;
+}
+
+html[data-android-app='true'] .android-now-playing-progress {
+  transition:
+    opacity 140ms ease,
+    visibility 0s linear 0s;
+}
+
+@media (min-width: 601px) and (min-height: 600px) {
+  html[data-android-app='true']
+    .android-now-playing-screen.is-display-open
+    .android-now-playing-controls {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  html[data-android-app='true']
+    .android-now-playing-screen.is-display-open
+    .android-now-playing-controls
+    .android-now-playing-tablet-control {
+    display: grid;
+  }
+}
+
+@media (orientation: portrait) {
+  html[data-android-app='true']
+    .android-now-playing-screen.is-display-open:not(.is-display-closing)
+    .android-now-playing-track-row {
+    animation: android-now-playing-track-row-up 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  html[data-android-app='true']
+    .android-now-playing-screen.is-display-open.is-display-closing
+    .android-now-playing-track-row {
+    animation: android-now-playing-track-row-down 450ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  html[data-android-app='true']
+    .android-now-playing-screen.is-display-open.is-queue-closing
+    .android-now-playing-track-row {
+    animation-delay: 280ms;
+  }
+}
+
+@media (orientation: landscape) and (max-width: 1200px) and (max-height: 600px) {
+  html[data-android-app='true']
+    .android-now-playing-screen.is-display-open.is-queue-open
+    .android-now-playing-display-stack {
+    grid-column: 2;
+    grid-row: 2 / 5;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid rgba(255, 255, 255, 0.16);
+  }
+
+  html[data-android-app='true']
+    .android-now-playing-screen.is-display-open
+    .android-now-playing-display-stack
+    .android-now-playing-progress {
+    width: 100%;
+    margin: 0;
+  }
+
+  html[data-android-app='true']
+    .android-now-playing-screen.is-display-open
+    .android-now-playing-queue-inline {
+    padding: 0 0 8px clamp(14px, 2vw, 24px);
+    border-left: 0;
+  }
+}
+
+@keyframes android-now-playing-display-layer-in {
+  from {
+    opacity: 0.76;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes android-now-playing-display-layer-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-android-app='true'] .android-now-playing-screen.is-display-open .android-now-playing-display-layer,
+  html[data-android-app='true']
+    .android-now-playing-screen.is-display-open
+    .android-now-playing-track-row {
+    animation-duration: 0.01ms;
+    transition-duration: 0.01ms;
+  }
+
+  html[data-android-app='true']
+    .android-now-playing-screen.is-display-open
+    .android-now-playing-progress,
+  html[data-android-app='true']
+    .android-now-playing-screen.is-display-open
+    .android-now-playing-queue-overlay {
+    transition-duration: 0.01ms;
+  }
+
+  html[data-android-app='true']
+    .android-now-playing-screen.is-display-open.is-queue-closing
+    .android-now-playing-track-row {
+    animation-delay: 0s;
   }
 }

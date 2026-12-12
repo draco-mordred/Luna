@@ -892,7 +892,7 @@ html[data-android-app='true'] .play-bar.android-playbar.android-no-track {
 html[data-android-app='true']
   .page-content:has(.android-collection-page.collection-artwork-layout) {
   padding-bottom: 0;
-  background-color: rgb(var(--collection-artwork-color, 19, 23, 31));
+  background-color: transparent;
 }
 
 html[data-android-app='true'] .android-collection-page.collection-artwork-layout {
@@ -943,95 +943,22 @@ html[data-android-app='true']
     var(--collection-artwork-foreground-color, #fff) 22%,
     transparent
   );
-  background: rgb(var(--collection-artwork-color, 19, 23, 31) / 0.88);
+  background: rgba(var(--collection-artwork-color, 19, 23, 31), 0.88);
   color: var(--collection-artwork-foreground-color, #fff);
 }
 
 html[data-android-app='true']
   .android-collection-artwork-page-topnav
   .collection-artwork-icon-button:hover {
-  background: rgb(var(--collection-artwork-color, 19, 23, 31) / 0.96);
+  background: rgba(var(--collection-artwork-color, 19, 23, 31), 0.96);
   color: var(--collection-artwork-foreground-color, #fff);
 }
 
-html[data-android-app='true'][data-collection-artwork-theme='true'] .play-bar.android-playbar {
-  --text-primary: var(--collection-playbar-foreground-color, var(--collection-artwork-foreground-color, #fff));
-  --text-secondary: color-mix(
-    in srgb,
-    var(--collection-playbar-foreground-color, var(--collection-artwork-foreground-color, #fff)) 76%,
-    transparent
-  );
-  --text-tertiary: color-mix(
-    in srgb,
-    var(--collection-playbar-foreground-color, var(--collection-artwork-foreground-color, #fff)) 58%,
-    transparent
-  );
-  color: var(--collection-playbar-foreground-color, var(--collection-artwork-foreground-color, #fff));
-}
-
 html[data-android-app='true'][data-collection-artwork-theme='true']
-  .play-bar.android-playbar
-  :is(.track-name, .track-name-mini) {
-  color: var(--collection-playbar-foreground-color, var(--collection-artwork-foreground-color, #fff)) !important;
-}
-
-html[data-android-app='true'][data-collection-artwork-theme='true']
-  .play-bar.android-playbar
-  :is(.artist-name, .artist-name-mini) {
-  color: color-mix(
-    in srgb,
-    var(--collection-playbar-foreground-color, var(--collection-artwork-foreground-color, #fff)) 76%,
-    transparent
-  ) !important;
-}
-
-html[data-android-app='true'][data-collection-artwork-theme='true']
-  .play-bar.android-playbar
-  .control-btn {
-  color: var(--collection-playbar-foreground-color, var(--collection-artwork-foreground-color, #fff)) !important;
-}
-
-html[data-android-app='true'][data-collection-artwork-theme='true']
-  .play-bar.android-playbar
-  [data-artwork-palette-icon-target='true']
-  :is(.material-symbols-outlined, .apple-volume-icon, .transport-icon, .play-pause-icon) {
-  color: var(--collection-playbar-foreground-color, var(--collection-artwork-foreground-color, #fff)) !important;
-}
-
-html[data-android-app='true'][data-collection-artwork-theme='true']
-  .play-bar.android-playbar
-  :is(
-    .track-name,
-    .artist-name,
-    .track-name-mini,
-    .artist-name-mini,
-    .mini-time,
-    .duration-time-toggle,
-    .material-symbols-outlined,
-    .transport-icon,
-    .play-pause-icon,
-    .apple-volume-icon
-  ) {
-  color: var(--collection-playbar-foreground-color, var(--collection-artwork-foreground-color, #fff)) !important;
-}
-
-html[data-android-app='true'][data-collection-artwork-theme='true']
-  .play-bar.android-playbar
-  .artist-name,
-html[data-android-app='true'][data-collection-artwork-theme='true']
-  .play-bar.android-playbar
-  .artist-name-mini {
-  color: color-mix(
-    in srgb,
-    var(--collection-playbar-foreground-color, var(--collection-artwork-foreground-color, #fff)) 76%,
-    transparent
-  ) !important;
-}
-
-html[data-android-app='true'][data-collection-artwork-theme='true']
-  .play-bar.android-playbar
-  :is(.transport-icon, .play-pause-icon, .apple-volume-icon) {
-  color: var(--collection-playbar-foreground-color, var(--collection-artwork-foreground-color, #fff)) !important;
+  .play-bar.android-playbar.android-playbar-floating.collapsed:not(.dragging) {
+  background: color-mix(in srgb, var(--bg-secondary) 82%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
 }
 
 html[data-android-app='true'][data-collection-artwork-theme='true']
@@ -1054,7 +981,7 @@ html[data-android-app='true'][data-collection-artwork-theme='true']
 html[data-android-app='true'][data-collection-artwork-theme='true']
   .android-dock-search.is-open {
   color: var(
-    --collection-dock-search-foreground-color,
+    --collection-dock-foreground-color,
     var(--collection-artwork-foreground-color, #fff)
   ) !important;
 }
@@ -1778,7 +1705,7 @@ html[data-android-app='true']
   html[data-android-app='true']
     .play-bar.android-playbar.android-playbar-flock.collapsed:not(.dragging) {
     right: var(--android-playbar-side-inset) !important;
-    bottom: calc(5px + var(--anp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 3px) !important;
+    bottom: calc(53px + var(--anp-safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
     left: var(--android-playbar-side-inset) !important;
     width: auto !important;
     height: 45px !important;
@@ -2394,12 +2321,33 @@ html[data-android-app='true'] .now-playing-container.lyrics-open .synced-lyric-c
     background: color-mix(in srgb, var(--text-primary) 22%, transparent);
   }
 
+  html[data-android-app='true'][data-seekbar-style]
+    .play-bar.android-playbar.android-playbar-floating.collapsed:not(.dragging)
+    .mini-progress-track {
+    position: relative;
+    inset: auto;
+    transform: none;
+  }
+
   html[data-android-app='true']
     .play-bar.android-playbar.android-playbar-floating.collapsed:not(.dragging)
     .mini-progress-track-fill {
     height: 100%;
     border-radius: inherit;
     background: var(--player-accent);
+  }
+
+  html[data-android-app='true'][data-seekbar-style]
+    .play-bar.android-playbar.android-playbar-floating.collapsed:not(.dragging)
+    .mini-progress-track-fill {
+    position: static;
+  }
+
+  html[data-android-app='true'][data-seekbar-style]
+    .play-bar.android-playbar.android-playbar-floating.collapsed:not(.dragging)
+    .mini-progress-track-fill::after {
+    display: none;
+    content: none;
   }
 
   html[data-android-app='true']
@@ -2416,7 +2364,7 @@ html[data-android-app='true'] .now-playing-container.lyrics-open .synced-lyric-c
 @media (orientation: landscape) {
   html[data-android-app='true']
     .play-bar.android-playbar.android-playbar-floating.collapsed:not(.dragging) {
-    bottom: calc(8px + var(--anp-safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
+    bottom: calc(53px + var(--anp-safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
   }
 }
 
@@ -2596,6 +2544,8 @@ html[data-android-app='true'] .composer-badge {
 html[data-android-app='true'] .tracks-page .shuffle-play-button,
 html[data-android-app='true'] .albums-page .shuffle-play-button,
 html[data-android-app='true'] .artists-page .shuffle-play-button,
+html[data-android-app='true'] .composer-page .shuffle-play-button,
+html[data-android-app='true'] .genres-page .shuffle-play-button,
 html[data-android-app='true'] .albums-page .sort-selector,
 html[data-android-app='true'] .artists-page .sort-selector,
 html[data-android-app='true'] .composer-page .sort-selector {
@@ -2605,6 +2555,8 @@ html[data-android-app='true'] .composer-page .sort-selector {
 html[data-android-app='true'] .tracks-page .shuffle-play-button .material-symbols-outlined,
 html[data-android-app='true'] .albums-page .shuffle-play-button .material-symbols-outlined,
 html[data-android-app='true'] .artists-page .shuffle-play-button .material-symbols-outlined,
+html[data-android-app='true'] .composer-page .shuffle-play-button .material-symbols-outlined,
+html[data-android-app='true'] .genres-page .shuffle-play-button .material-symbols-outlined,
 html[data-android-app='true'] .albums-page .view-mode-btn .material-symbols-outlined,
 html[data-android-app='true'] .artists-page .sort-direction .material-symbols-outlined,
 html[data-android-app='true'] .composer-page .sort-direction .material-symbols-outlined,
@@ -2749,7 +2701,6 @@ html[data-android-app='true'] .collection-details-about .artist-about-toggle .ma
   display: none;
 }
 
-html[data-android-app='true'] .tracks-page .page-header h1,
 html[data-android-app='true'] .albums-page .page-header h1,
 html[data-android-app='true'] .artists-page .page-header h1,
 html[data-android-app='true'] .composer-page .page-header h1,
@@ -2757,33 +2708,47 @@ html[data-android-app='true'] .genres-page .page-header h1 {
   font-size: 1.5rem !important;
 }
 
-html[data-android-app='true'] .tracks-page .track-count,
+html[data-android-app='true'] .tracks-page .page-header h1 {
+  font-size: clamp(1.7rem, 3vw, 2.25rem) !important;
+}
+
 html[data-android-app='true'] .albums-page .album-count,
 html[data-android-app='true'] .artists-page .artist-count,
 html[data-android-app='true'] .composer-page .composer-count,
 html[data-android-app='true'] .genres-page .genre-count {
-        font-size: 0.52rem !important;
-    font-weight: 600;
+  font-size: 0.52rem !important;
+  font-weight: 600;
+}
+
+html[data-android-app='true'] .tracks-page .track-count {
+  font-size: 0.73rem !important;
+  font-weight: 600;
 }
 
 html[data-android-app='true'] .tracks-page .track-list-virtualized .track-play-button {
-  font-size: 0.6rem !important;
+  font-size: 0.86rem !important;
 }
 
 html[data-android-app='true'] .tracks-page .track-list-virtualized .track-artist {
-  font-size: 0.5rem !important;
+  font-size: 0.73rem !important;
 }
 
 html[data-android-app='true'] .tracks-page .sort-button {
+  font-size: 0.82rem !important;
+}
+
+html[data-android-app='true'] .composer-page .composer-back-button,
+html[data-android-app='true'] .genres-page .genre-track-button {
   font-size: 0.6rem !important;
 }
 
 html[data-android-app='true'] .tracks-page .library-message,
-html[data-android-app='true'] .tracks-page .library-empty-state p,
-html[data-android-app='true'] .tracks-page .add-music-folder-button,
-html[data-android-app='true'] .composer-page .composer-back-button,
-html[data-android-app='true'] .genres-page .genre-track-button {
-  font-size: 0.6rem !important;
+html[data-android-app='true'] .tracks-page .library-empty-state p {
+  font-size: 0.73rem !important;
+}
+
+html[data-android-app='true'] .tracks-page .add-music-folder-button {
+  font-size: 0.82rem !important;
 }
 
 html[data-android-app='true']
@@ -2791,11 +2756,11 @@ html[data-android-app='true']
   .track-list-virtualized
   .track-art-thumb
   .material-symbols-outlined {
-  font-size: 1.0725rem !important;
+  font-size: 1.5rem !important;
 }
 
 html[data-android-app='true'] .tracks-page .sort-icon {
-  font-size: 0.7425rem !important;
+  font-size: 1rem !important;
 }
 
 html[data-android-app='true'] .albums-page .album-name,
@@ -2824,19 +2789,26 @@ html[data-android-app='true'] .composer-page .composer-badge {
   font-weight: 600;
 }
 
-html[data-android-app='true'] .tracks-page .shuffle-play-button,
 html[data-android-app='true'] .albums-page .shuffle-play-button,
 html[data-android-app='true'] .artists-page .shuffle-play-button,
+html[data-android-app='true'] .composer-page .shuffle-play-button,
+html[data-android-app='true'] .genres-page .shuffle-play-button,
 html[data-android-app='true'] .albums-page .sort-selector,
 html[data-android-app='true'] .artists-page .sort-selector,
 html[data-android-app='true'] .composer-page .sort-selector {
-      font-size: 0.52rem !important;
-    font-weight: 600;
+  font-size: 0.52rem !important;
+  font-weight: 600;
 }
 
-html[data-android-app='true'] .tracks-page .shuffle-play-button .material-symbols-outlined,
+html[data-android-app='true'] .tracks-page .shuffle-play-button {
+  font-size: 0.82rem !important;
+  font-weight: 600;
+}
+
 html[data-android-app='true'] .albums-page .shuffle-play-button .material-symbols-outlined,
 html[data-android-app='true'] .artists-page .shuffle-play-button .material-symbols-outlined,
+html[data-android-app='true'] .composer-page .shuffle-play-button .material-symbols-outlined,
+html[data-android-app='true'] .genres-page .shuffle-play-button .material-symbols-outlined,
 html[data-android-app='true'] .albums-page .view-mode-btn .material-symbols-outlined,
 html[data-android-app='true'] .artists-page .sort-direction .material-symbols-outlined,
 html[data-android-app='true'] .composer-page .sort-direction .material-symbols-outlined,
@@ -2846,6 +2818,10 @@ html[data-android-app='true'] .composer-page .composer-card .play-button .materi
 html[data-android-app='true'] .genres-page .genre-play-button .material-symbols-outlined {
   font-size: 0.62rem !important;
   font-weight: 600;
+}
+
+html[data-android-app='true'] .tracks-page .shuffle-play-button .material-symbols-outlined {
+  font-size: 1.2rem !important;
 }
 
 html[data-android-app='true'] .albums-page .sort-label,
@@ -3077,7 +3053,7 @@ html[data-android-app='true'] .android-library-sort-menu .material-symbols-outli
       .android-playbar-trace,
       .android-playbar-spin
     ).collapsed:not(.dragging) {
-    bottom: calc(8px + var(--anp-safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
+    bottom: calc(53px + var(--anp-safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
   }
 }
 

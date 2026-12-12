@@ -4,6 +4,17 @@
   padding: 24px;
 }
 
+.genres-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.genres-list-header > .shuffle-play-button-anchor {
+  position: static;
+}
+
 .genre-count {
   margin-top: 4px;
   color: var(--text-tertiary);

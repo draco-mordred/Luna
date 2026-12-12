@@ -15,6 +15,32 @@ export const getAlphaNumericIndexAtPosition = (
 ) =>
   Math.max(0, Math.min(entryCount - 1, Math.floor((positionWithinRail + scrollTop) / entryHeight)));
 
+export const getAlphaNumericIndexAtProportion = (
+  positionWithinRail: number,
+  railHeight: number,
+  entryCount: number
+) =>
+  railHeight > 0 && entryCount > 0
+    ? Math.max(
+        0,
+        Math.min(entryCount - 1, Math.floor((positionWithinRail / railHeight) * entryCount))
+      )
+    : 0;
+
+export const getAdaptiveIndexRailLayout = (
+  contentHeight: number,
+  viewportTop: number,
+  viewportBottom: number
+) => {
+  const availableHeight = Math.max(0, viewportBottom - viewportTop);
+  const maxRailHeight = availableHeight / 2;
+  const height = Math.min(Math.max(0, contentHeight), maxRailHeight);
+  return {
+    height,
+    top: contentHeight > maxRailHeight ? viewportTop + (availableHeight - height) / 2 : viewportTop,
+  };
+};
+
 const getScrollportContentTop = (scrollContainer: HTMLElement): number => {
   const scrollportTop = scrollContainer.getBoundingClientRect().top + scrollContainer.clientTop;
   const navbarBottom =
@@ -57,6 +83,9 @@ interface AlphaNumericIndexProps {
   ariaLabel: string;
   scrollContainerSelector: string;
   viewportFixed?: boolean;
+  stickyWithinContainer?: boolean;
+  railHeight?: number;
+  stickyTop?: number;
   activeTargetId?: string | null;
   onJumpToEntry?: (entry: AlphaNumericIndexEntry) => void;
 }
@@ -66,12 +95,32 @@ const AlphaNumericIndex = ({
   ariaLabel,
   scrollContainerSelector,
   viewportFixed = false,
+  stickyWithinContainer = false,
+  railHeight,
+  stickyTop,
   activeTargetId,
   onJumpToEntry,
 }: AlphaNumericIndexProps) => {
   const railRef = useRef<HTMLElement>(null);
   const [internalActiveTargetId, setInternalActiveTargetId] = useState<string | null>(null);
   const currentActiveTargetId = onJumpToEntry ? activeTargetId : internalActiveTargetId;
+
+  useEffect(() => {
+    if (!stickyWithinContainer || !currentActiveTargetId) return;
+    const rail = railRef.current;
+    const activeButton = rail?.querySelector<HTMLElement>('[aria-current="location"]');
+    if (!rail || !activeButton) return;
+
+    const railRect = rail.getBoundingClientRect();
+    const activeRect = activeButton.getBoundingClientRect();
+    const scrollDelta =
+      activeRect.top < railRect.top
+        ? activeRect.top - railRect.top - 1
+        : activeRect.bottom > railRect.bottom
+          ? activeRect.bottom - railRect.bottom + 1
+          : 0;
+    if (scrollDelta !== 0) rail.scrollTop += scrollDelta;
+  }, [currentActiveTargetId, railHeight, stickyWithinContainer]);
 
   useEffect(() => {
     if (entries.length === 0 || onJumpToEntry) return undefined;
@@ -127,13 +176,14 @@ const AlphaNumericIndex = ({
     if (!rail || entries.length === 0) return;
     const { top } = rail.getBoundingClientRect();
     const entryHeight = rail.firstElementChild?.getBoundingClientRect().height ?? 0;
-    if (entryHeight <= 0) return;
-    const index = getAlphaNumericIndexAtPosition(
-      clientY - top,
-      rail.scrollTop,
-      entryHeight,
-      entries.length
-    );
+    if (!stickyWithinContainer && entryHeight <= 0) return;
+    const index = stickyWithinContainer
+      ? getAlphaNumericIndexAtProportion(
+          clientY - top + rail.scrollTop,
+          rail.scrollHeight,
+          entries.length
+        )
+      : getAlphaNumericIndexAtPosition(clientY - top, rail.scrollTop, entryHeight, entries.length);
     scrollToEntry(entries[index]);
   };
 
@@ -141,13 +191,15 @@ const AlphaNumericIndex = ({
 
   const index = (
     <nav
-      className={`alpha-numeric-index ${viewportFixed ? 'alpha-numeric-index--viewport' : ''}`}
+      className={`alpha-numeric-index ${viewportFixed ? 'alpha-numeric-index--viewport' : ''} ${stickyWithinContainer ? 'alpha-numeric-index--sticky' : ''}`}
       aria-label={ariaLabel}
       ref={railRef}
       style={
-        viewportFixed
-          ? undefined
-          : { height: `min(88vh, ${Math.max(120, Math.min(entries.length * 19, 620))}px)` }
+        stickyWithinContainer
+          ? { height: railHeight, top: stickyTop }
+          : viewportFixed
+            ? undefined
+            : { height: `min(88vh, ${Math.max(120, Math.min(entries.length * 19, 620))}px)` }
       }
       onPointerDown={(event) => {
         if (event.pointerType !== 'mouse') return;

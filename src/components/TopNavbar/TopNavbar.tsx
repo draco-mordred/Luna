@@ -515,22 +515,24 @@ const TopNavbar = ({
             ))}
           </div>
         )}
-        {libraryTabsVisible && isAndroidApp && isAndroidLibrarySearchVisible && (
-          <label className='android-library-search'>
-            <span className='material-symbols-outlined' aria-hidden='true'>
-              search
-            </span>
-            <input
-              ref={androidLibrarySearchInputRef}
-              type='search'
-              value={androidLibrarySearchQuery}
-              placeholder={`Search ${libraryTab?.label.toLocaleLowerCase() ?? 'tracks'}`}
-              aria-label={`Search ${libraryTab?.label.toLocaleLowerCase() ?? 'tracks'}`}
-              onChange={(event) => onAndroidLibrarySearchQueryChange(event.currentTarget.value)}
-            />
-          </label>
-        )}
       </div>
+
+      {libraryTabsVisible && isAndroidApp && isAndroidLibrarySearchVisible && (
+        <label className='android-library-search'>
+          <span className='material-symbols-outlined' aria-hidden='true'>
+            search
+          </span>
+          <input
+            ref={androidLibrarySearchInputRef}
+            type='search'
+            name='top-navbar-library-search'
+            value={androidLibrarySearchQuery}
+            placeholder={`Search ${libraryTab?.label.toLocaleLowerCase() ?? 'tracks'}`}
+            aria-label={`Search ${libraryTab?.label.toLocaleLowerCase() ?? 'tracks'}`}
+            onChange={(event) => onAndroidLibrarySearchQueryChange(event.currentTarget.value)}
+          />
+        </label>
+      )}
 
       {showSyncNotice && androidUsbSyncNotice && (
         <div
@@ -595,6 +597,7 @@ const TopNavbar = ({
                   <span className='material-symbols-outlined'>search</span>
                   <input
                     type='text'
+                    name='top-navbar-search'
                     ref={searchInputRef}
                     value={searchQuery}
                     placeholder='Search library'

@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { Track } from '../services/MusicLibrary';
 import LibraryTrackList from '../components/LibraryTrackList';
 import QueueContextMenu from '../components/QueueContextMenu';
+import ShufflePlayButton from '../components/ShufflePlayButton';
 import { sortCollectionTracks } from '../utils/sortCollectionTracks';
 import { splitArtistCredits } from '../utils/artistCredits';
 import AndroidLibrarySortMenu from '../components/AndroidLibrarySortMenu';
@@ -11,10 +12,11 @@ import './Composer.css';
 interface ComposerPageProps {
   tracks: Track[];
   onPlayTrack: (track: Track, queueTracks?: Track[]) => void;
+  onShufflePlay: (tracks: Track[]) => void;
   onQueueTracks: (tracks: Track[], playNext: boolean) => void;
 }
 
-const ComposerPage = ({ tracks, onPlayTrack, onQueueTracks }: ComposerPageProps) => {
+const ComposerPage = ({ tracks, onPlayTrack, onShufflePlay, onQueueTracks }: ComposerPageProps) => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [sortBy, setSortBy] = useState<'name' | 'works' | 'genre'>('name');
@@ -105,51 +107,54 @@ const ComposerPage = ({ tracks, onPlayTrack, onQueueTracks }: ComposerPageProps)
 
   return (
     <div className='composer-page'>
-      <header className='page-header'>
+      <header className='page-header composer-list-header'>
         <div>
           <h1>Composers</h1>
           <p className='composer-count'>{composers.length} composers</p>
         </div>
-        {composers.length > 0 && (
-          <>
-            <AndroidLibrarySortMenu
-              options={sortOptions}
-              sortBy={sortBy}
-              onSortByChange={setSortBy}
-              sortDirection={sortDirection}
-              onToggleDirection={() =>
-                setSortDirection((direction) => (direction === 'asc' ? 'desc' : 'asc'))
-              }
-            />
-            <div className='sort-selector'>
-              <label className='sort-label' htmlFor='composer-sort'>
-                Sort by:
-              </label>
-              <select
-                id='composer-sort'
-                className='sort-select'
-                value={sortBy}
-                onChange={(event) => setSortBy(event.target.value as typeof sortBy)}
-              >
-                <option value='name'>Name</option>
-                <option value='works'>Works</option>
-                <option value='genre'>Genre</option>
-              </select>
-              <button
-                className='sort-direction'
-                type='button'
-                aria-label='Change sort direction'
-                onClick={() =>
+        <div className='composer-list-actions'>
+          <ShufflePlayButton disabled={tracks.length === 0} onClick={() => onShufflePlay(tracks)} />
+          {composers.length > 0 && (
+            <>
+              <AndroidLibrarySortMenu
+                options={sortOptions}
+                sortBy={sortBy}
+                onSortByChange={setSortBy}
+                sortDirection={sortDirection}
+                onToggleDirection={() =>
                   setSortDirection((direction) => (direction === 'asc' ? 'desc' : 'asc'))
                 }
-              >
-                <span className='material-symbols-outlined'>
-                  {sortDirection === 'asc' ? 'arrow_upward' : 'arrow_downward'}
-                </span>
-              </button>
-            </div>
-          </>
-        )}
+              />
+              <div className='sort-selector'>
+                <label className='sort-label' htmlFor='composer-sort'>
+                  Sort by:
+                </label>
+                <select
+                  id='composer-sort'
+                  className='sort-select'
+                  value={sortBy}
+                  onChange={(event) => setSortBy(event.target.value as typeof sortBy)}
+                >
+                  <option value='name'>Name</option>
+                  <option value='works'>Works</option>
+                  <option value='genre'>Genre</option>
+                </select>
+                <button
+                  className='sort-direction'
+                  type='button'
+                  aria-label='Change sort direction'
+                  onClick={() =>
+                    setSortDirection((direction) => (direction === 'asc' ? 'desc' : 'asc'))
+                  }
+                >
+                  <span className='material-symbols-outlined'>
+                    {sortDirection === 'asc' ? 'arrow_upward' : 'arrow_downward'}
+                  </span>
+                </button>
+              </div>
+            </>
+          )}
+        </div>
       </header>
 
       {composers.length === 0 ? (

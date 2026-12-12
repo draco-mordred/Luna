@@ -1,5 +1,5 @@
 import type { Track } from './MusicLibrary';
-import { splitArtistCredits } from '../utils/artistCredits';
+import { getAlbumArtistName, getArtistGroupNames } from '../utils/artistCredits';
 
 export interface SearchItem {
   id: string;
@@ -37,23 +37,25 @@ export const buildSearchGroups = (
     return groups;
   }
 
-  const trackMatches = tracks.filter((track) => (
-    matchesQuery(track.name, normalizedQuery)
-    || matchesQuery(track.artist, normalizedQuery)
-    || matchesQuery(track.album, normalizedQuery)
-    || matchesQuery(track.genre, normalizedQuery)
-    || matchesQuery(track.composer, normalizedQuery)
-  ));
+  const trackMatches = tracks.filter(
+    (track) =>
+      matchesQuery(track.name, normalizedQuery) ||
+      matchesQuery(track.artist, normalizedQuery) ||
+      matchesQuery(track.album, normalizedQuery) ||
+      matchesQuery(track.genre, normalizedQuery) ||
+      matchesQuery(track.composer, normalizedQuery)
+  );
 
   const albumMap = new Map<string, SearchItem>();
   tracks.forEach((track) => {
-    const albumKey = `${track.album || 'Unknown album'}::${track.artist || 'Unknown artist'}`;
+    const albumArtist = getAlbumArtistName(track.artist || 'Unknown artist', track.albumArtist);
+    const albumKey = `${(track.album || 'Unknown album').toLocaleLowerCase()}::${albumArtist.toLocaleLowerCase()}`;
     if (!albumMap.has(albumKey) && matchesQuery(track.album, normalizedQuery)) {
       albumMap.set(albumKey, {
         id: albumKey,
         type: 'album',
         title: track.album || 'Unknown album',
-        subtitle: track.artist || 'Unknown artist',
+        subtitle: albumArtist,
         track,
       });
     }
@@ -61,18 +63,20 @@ export const buildSearchGroups = (
 
   const artistMap = new Map<string, SearchItem>();
   tracks.forEach((track) => {
-    splitArtistCredits(track.artist || 'Unknown artist').forEach((artistName) => {
-      const artistKey = artistName.toLocaleLowerCase();
-      if (!artistMap.has(artistKey) && matchesQuery(artistName, normalizedQuery)) {
-        artistMap.set(artistKey, {
-          id: artistKey,
-          type: 'artist',
-          title: artistName,
-          subtitle: `${(track.album || 'Unknown album')} · ${track.genre || 'Unspecified genre'}`,
-          track,
-        });
+    getArtistGroupNames(track.artist || 'Unknown artist', track.albumArtist).forEach(
+      (artistName) => {
+        const artistKey = artistName.toLocaleLowerCase();
+        if (!artistMap.has(artistKey) && matchesQuery(artistName, normalizedQuery)) {
+          artistMap.set(artistKey, {
+            id: artistKey,
+            type: 'artist',
+            title: artistName,
+            subtitle: `${track.album || 'Unknown album'} · ${track.genre || 'Unspecified genre'}`,
+            track,
+          });
+        }
       }
-    });
+    );
   });
 
   const genreMap = new Map<string, SearchItem>();
@@ -106,13 +110,16 @@ export const buildSearchGroups = (
   }
 
   const groups: SearchGroup[] = [
-    { title: 'Tracks', items: trackMatches.slice(0, 10).map((track) => ({
-      id: track.id,
-      type: 'track',
-      title: track.name,
-      subtitle: `${track.artist || 'Unknown artist'} · ${track.album || 'Unknown album'}`,
-      track,
-    })) },
+    {
+      title: 'Tracks',
+      items: trackMatches.slice(0, 10).map((track) => ({
+        id: track.id,
+        type: 'track',
+        title: track.name,
+        subtitle: `${track.artist || 'Unknown artist'} · ${track.album || 'Unknown album'}`,
+        track,
+      })),
+    },
     { title: 'Albums', items: [...albumMap.values()].slice(0, 10) },
     { title: 'Artists', items: [...artistMap.values()].slice(0, 10) },
     { title: 'Genres', items: [...genreMap.values()].slice(0, 10) },

@@ -1,0 +1,47 @@
+.shuffle-play-button-anchor {
+  position: absolute;
+  top: 30px;
+  right: 20px;
+  display: inline-flex;
+}
+
+.shuffle-play-button {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease,
+    gap 200ms ease,
+    padding 200ms ease;
+}
+
+.shuffle-play-button__label {
+  display: inline-block;
+  max-width: 160px;
+  overflow: hidden;
+  opacity: 1;
+  white-space: nowrap;
+  transition:
+    max-width 220ms ease,
+    opacity 160ms ease;
+}
+
+.shuffle-play-button.shuffle-play-button--scrolled {
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0;
+  gap: 0;
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.shuffle-play-button--scrolled .shuffle-play-button__label {
+  max-width: 0;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shuffle-play-button,
+  .shuffle-play-button__label {
+    transition: none;
+  }
+}

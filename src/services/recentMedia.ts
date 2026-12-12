@@ -1,5 +1,5 @@
 import type { Track } from './MusicLibrary';
-import { splitArtistCredits } from '../utils/artistCredits';
+import { getAlbumArtistName, getArtistGroupNames } from '../utils/artistCredits';
 
 const STORAGE_KEY = 'luna-recent-media-v1';
 export const REMEMBER_RECENT_MEDIA_KEY = 'luna-remember-recent-media';
@@ -33,20 +33,30 @@ export const loadRecentMediaHistory = (): RecentMediaHistory => {
     const parsed = JSON.parse(saved) as Partial<RecentMediaHistory>;
     return {
       playedTrackIds: Array.isArray(parsed.playedTrackIds)
-        ? parsed.playedTrackIds.filter((value): value is string => typeof value === 'string').slice(0, MAX_RECENT_MEDIA_ITEMS)
+        ? parsed.playedTrackIds
+            .filter((value): value is string => typeof value === 'string')
+            .slice(0, MAX_RECENT_MEDIA_ITEMS)
         : [],
       viewedAlbumKeys: Array.isArray(parsed.viewedAlbumKeys)
-        ? parsed.viewedAlbumKeys.filter((value): value is string => typeof value === 'string').slice(0, MAX_RECENT_MEDIA_ITEMS)
+        ? parsed.viewedAlbumKeys
+            .filter((value): value is string => typeof value === 'string')
+            .slice(0, MAX_RECENT_MEDIA_ITEMS)
         : [],
       viewedArtistNames: Array.isArray(parsed.viewedArtistNames)
-        ? parsed.viewedArtistNames.filter((value): value is string => typeof value === 'string').slice(0, MAX_RECENT_MEDIA_ITEMS)
+        ? parsed.viewedArtistNames
+            .filter((value): value is string => typeof value === 'string')
+            .slice(0, MAX_RECENT_MEDIA_ITEMS)
         : [],
       playCounts:
-        parsed.playCounts && typeof parsed.playCounts === 'object' && !Array.isArray(parsed.playCounts)
+        parsed.playCounts &&
+        typeof parsed.playCounts === 'object' &&
+        !Array.isArray(parsed.playCounts)
           ? parsed.playCounts
           : {},
       queuePaths: Array.isArray(parsed.queuePaths)
-        ? parsed.queuePaths.filter((value): value is string => typeof value === 'string').slice(0, 500)
+        ? parsed.queuePaths
+            .filter((value): value is string => typeof value === 'string')
+            .slice(0, 500)
         : [],
       queueIndex:
         typeof parsed.queueIndex === 'number' && Number.isInteger(parsed.queueIndex)
@@ -72,9 +82,10 @@ const moveToFront = (values: string[], value: string) =>
 
 export const recordPlayedTrack = (track: Track, queue: Track[], queueIndex: number) => {
   const history = loadRecentMediaHistory();
-  const albumKey = `${track.album}\u0000${track.artist}`;
+  const albumArtist = getAlbumArtistName(track.artist, track.albumArtist);
+  const albumKey = `${track.album.toLocaleLowerCase()}\u0000${albumArtist.toLocaleLowerCase()}`;
   const viewedAlbumKeys = moveToFront(history.viewedAlbumKeys, albumKey);
-  const viewedArtistNames = splitArtistCredits(track.artist).reduce(
+  const viewedArtistNames = getArtistGroupNames(track.artist, track.albumArtist).reduce(
     (artists, artist) => moveToFront(artists, artist),
     history.viewedArtistNames
   );
@@ -98,7 +109,10 @@ export const recordViewedAlbum = (album: string, artist: string) => {
   const history = loadRecentMediaHistory();
   saveHistory({
     ...history,
-    viewedAlbumKeys: moveToFront(history.viewedAlbumKeys, `${album}\u0000${artist}`),
+    viewedAlbumKeys: moveToFront(
+      history.viewedAlbumKeys,
+      `${album.toLocaleLowerCase()}\u0000${artist.toLocaleLowerCase()}`
+    ),
   });
 };
 

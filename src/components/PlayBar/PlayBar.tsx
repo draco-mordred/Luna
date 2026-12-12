@@ -6,6 +6,7 @@ import {
   useMemo,
   useLayoutEffect,
   useCallback,
+  type ReactNode,
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
@@ -15,7 +16,7 @@ import AndroidNowPlaying from './AndroidNowPlaying';
 import type { AndroidTrackMenuAction } from './AndroidNowPlaying';
 import AlphaNumericIndex, { buildAlphaNumericIndex } from '../AlphaNumericIndex';
 import { useArtistImage } from '../../services/artistImages';
-import { splitArtistCredits } from '../../utils/artistCredits';
+import { getArtistGroupNames } from '../../utils/artistCredits';
 import { useAndroidAlbumArtwork } from '../../hooks/useAndroidAlbumArtwork';
 import { useArtworkContrastTargets } from '../../hooks/useArtworkContrastTargets';
 import { parseLyricsText } from '../../utils/lyricsParser';
@@ -65,10 +66,24 @@ interface PlayBarProps {
   ) => void;
   playlists?: Playlist[];
   onShowAlbum?: (
-    track: { id: string; name: string; artist: string; album: string; path?: string } | null
+    track: {
+      id: string;
+      name: string;
+      artist: string;
+      album: string;
+      albumArtist?: string;
+      path?: string;
+    } | null
   ) => void;
   onShowArtist?: (
-    track: { id: string; name: string; artist: string; album: string; path?: string } | null
+    track: {
+      id: string;
+      name: string;
+      artist: string;
+      album: string;
+      albumArtist?: string;
+      path?: string;
+    } | null
   ) => void;
   onToggleLove?: (
     track: { id: string; name: string; artist: string; album: string; path?: string } | null
@@ -127,26 +142,27 @@ const DEFAULT_ALBUM_ART = (
   </span>
 );
 
-const TrackImageCrossfade: React.FC<{ src: string | null; alt: string; className?: string }> = ({
-  src,
-  alt,
-  className = '',
-}) => {
-  const [images, setImages] = useState<{ current: string | null; previous: string | null }>({
-    current: src,
-    previous: null,
-  });
+const TrackImageCrossfade: React.FC<{
+  src: string | null;
+  alt: string;
+  className?: string;
+  fallback?: ReactNode;
+}> = ({ src, alt, className = '', fallback }) => {
+  const [images, setImages] = useState<{
+    current: string | null;
+    previous: { src: string | null } | null;
+  }>({ current: src, previous: null });
 
   if (images.current !== src) {
-    setImages({ current: src, previous: images.current });
+    setImages({ current: src, previous: { src: images.current } });
   }
 
   useEffect(() => {
     if (!images.previous) return undefined;
-    const previousSrc = images.previous;
+    const previousImage = images.previous;
     const timeout = window.setTimeout(() => {
       setImages((current) =>
-        current.current === src && current.previous === previousSrc
+        current.current === src && current.previous === previousImage
           ? { ...current, previous: null }
           : current
       );
@@ -156,9 +172,17 @@ const TrackImageCrossfade: React.FC<{ src: string | null; alt: string; className
 
   return (
     <div className={`track-image-crossfade ${className}`}>
-      {images.previous && <img className='track-image-previous' src={images.previous} alt='' />}
+      {images.previous &&
+        (images.previous.src ? (
+          <img className='track-image-previous' src={images.previous.src} alt='' />
+        ) : (
+          fallback && <div className='track-image-previous track-image-fallback'>{fallback}</div>
+        ))}
       {images.current && (
         <img className='track-image-current' src={images.current} alt={alt} key={images.current} />
+      )}
+      {!images.current && fallback && (
+        <div className='track-image-current track-image-fallback'>{fallback}</div>
       )}
     </div>
   );
@@ -488,7 +512,7 @@ const PlayBar: React.FC<PlayBarProps> = ({
   onEnterFullscreenPlayer,
   onExitPlayerMode,
 }) => {
-  const primaryArtist = splitArtistCredits(track?.artist ?? '')[0] ?? '';
+  const primaryArtist = getArtistGroupNames(track?.artist ?? '', track?.albumArtist)[0] ?? '';
   const { imageUrl: trackArtworkUrl } = useAndroidAlbumArtwork(track, true);
   const compactAndroidLayoutQuery = '(max-width: 820px)';
   const [useCompactAndroidLayout, setUseCompactAndroidLayout] = useState(
@@ -1872,6 +1896,7 @@ const PlayBar: React.FC<PlayBarProps> = ({
         <div className='volume-popover'>
           <input
             aria-label='Volume'
+            name={`playbar-volume-${inOptionsMenu ? 'options' : 'main'}`}
             type='range'
             min={0}
             max={1}
@@ -2169,14 +2194,18 @@ const PlayBar: React.FC<PlayBarProps> = ({
           {androidApp ? (
             <AndroidNowPlaying
               track={track}
+              hasArtwork={Boolean(fullArtworkUrl || trackArtworkUrl)}
               artwork={
-                (fullArtworkUrl || trackArtworkUrl) && (
-                  <TrackImageCrossfade
-                    src={fullArtworkUrl || trackArtworkUrl || null}
-                    alt=''
-                    className='android-now-playing-background-image'
-                  />
-                )
+                <TrackImageCrossfade
+                  src={fullArtworkUrl || trackArtworkUrl || null}
+                  alt=''
+                  className='android-now-playing-background-image'
+                  fallback={
+                    <div className='android-now-playing-default-art'>
+                      <span className='material-symbols-outlined'>album</span>
+                    </div>
+                  }
+                />
               }
               isPlaying={isPlaying}
               isLoved={Boolean(isLoved)}
@@ -2215,7 +2244,6 @@ const PlayBar: React.FC<PlayBarProps> = ({
                 setShowSyncedLyrics(nextSynced);
                 if (!showLyrics) updateLyricsVisibility(true);
               }}
-              onCloseLyrics={() => updateLyricsVisibility(false)}
               showPlayQueue={showPlayQueue}
               playQueue={playQueue}
               playQueueIndex={playQueueIndex}
@@ -3210,6 +3238,7 @@ const PlayBar: React.FC<PlayBarProps> = ({
                   </button>
                   <input
                     aria-label='Volume'
+                    name='playbar-full-art-volume'
                     type='range'
                     min={0}
                     max={1}
@@ -3244,6 +3273,7 @@ const PlayBar: React.FC<PlayBarProps> = ({
                   </span>
                   <input
                     aria-label='Volume'
+                    name='playbar-android-inline-volume'
                     type='range'
                     min={0}
                     max={1}
@@ -3409,6 +3439,7 @@ const PlayBar: React.FC<PlayBarProps> = ({
                   </div>
                   <input
                     aria-label='Track progress'
+                    name='playbar-dock-track-progress'
                     className='mini-progress-bar'
                     ref={(element) => {
                       seekbarInputRefs.current[0] = element;
@@ -3519,6 +3550,7 @@ const PlayBar: React.FC<PlayBarProps> = ({
               </div>
               <input
                 aria-label='Track progress'
+                name='playbar-mini-track-progress'
                 className='mini-progress-bar'
                 ref={(element) => {
                   seekbarInputRefs.current[1] = element;

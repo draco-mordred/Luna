@@ -20,15 +20,25 @@ const PlaylistArtwork = ({ tracks, size, coverTrackIds }: PlaylistArtworkProps) 
   }, []);
 
   return (
-    <span className={`playlist-artwork playlist-artwork-${size}`} aria-hidden="true">
-      <span className="playlist-artwork-disc" />
-      <span className="playlist-artwork-grid">
+    <span className={`playlist-artwork playlist-artwork-${size}`} aria-hidden='true'>
+      <span className='playlist-artwork-disc' />
+      <span className='playlist-artwork-grid'>
         {Array.from({ length: 4 }, (_, index) => (
-          <span className={`playlist-artwork-tile ${covers[index] ? '' : 'is-placeholder'}`} key={index}>
+          <span
+            className={`playlist-artwork-tile ${covers[index] ? '' : 'is-placeholder'}`}
+            key={index}
+          >
             {covers[index] ? (
-              <img src={covers[index]} alt="" loading="lazy" decoding="async" />
+              <img
+                src={covers[index]}
+                alt=''
+                loading='lazy'
+                decoding='async'
+                width={300}
+                height={300}
+              />
             ) : (
-              <span className="material-symbols-outlined">music_note</span>
+              <span className='material-symbols-outlined'>music_note</span>
             )}
           </span>
         ))}

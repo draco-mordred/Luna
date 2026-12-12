@@ -126,6 +126,7 @@ const Sidebar: React.FC<SidebarProps> = ({
                 <input
                   ref={searchInputRef}
                   type='search'
+                  name='sidebar-library-search'
                   value={searchQuery}
                   placeholder='Search library'
                   aria-label='Search the library'

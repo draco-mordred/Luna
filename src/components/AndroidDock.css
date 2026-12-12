@@ -184,7 +184,7 @@ html[data-android-app='true'][data-collection-artwork-theme='true']
   .android-dock-search.is-open
   .material-symbols-outlined {
   color: var(
-    --collection-dock-search-foreground-color,
+    --collection-dock-foreground-color,
     var(--collection-artwork-foreground-color, #fff)
   ) !important;
 }
@@ -387,8 +387,8 @@ html[data-android-app='true'][data-now-playing-open='true'] .android-dock-search
 
 @media (orientation: landscape), (min-width: 600px) {
   html[data-android-app='true'] .android-dock {
-    top: calc(var(--anp-safe-top, env(safe-area-inset-top, 0px)) + 4px);
-    bottom: auto;
+    top: auto;
+    bottom: calc(5px + var(--anp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 3px);
     right: auto;
     left: 50%;
     width: min(460px, calc(100vw - 32px));
@@ -480,8 +480,9 @@ html[data-android-app='true'][data-now-playing-open='true'] .android-dock-search
 
   html[data-android-app='true'] .android-dock.is-compact .android-dock-search {
     position: fixed;
-    top: calc(var(--anp-safe-top, env(safe-area-inset-top, 0px)) + 4px);
+    top: auto;
     right: var(--android-dock-side-inset);
+    bottom: calc(5px + var(--anp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 3px);
     width: 48px;
     height: 48px;
     border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
@@ -497,9 +498,9 @@ html[data-android-app='true'][data-now-playing-open='true'] .android-dock-search
 
   html[data-android-app='true'] .android-dock.is-compact .android-dock-menu,
   html[data-android-app='true'] .android-dock.is-compact .android-dock-context-menu {
-    top: calc(100% + 10px);
-    bottom: auto;
-    transform-origin: top left;
+    top: auto;
+    bottom: calc(100% + 10px);
+    transform-origin: bottom left;
   }
 
   html[data-android-app='true'] .android-dock-search-panel {
@@ -668,7 +669,7 @@ html[data-android-app='true'][data-now-playing-open='true'] .android-dock-search
 
 @keyframes android-dock-portrait-enter {
   from {
-    transform: translateY(-100vh);
+    transform: translateY(100vh);
   }
   to {
     transform: translateY(0);
@@ -762,12 +763,46 @@ html[data-android-app='true'] .android-dock-search.is-open {
 
 @media (orientation: landscape), (min-width: 600px) {
   html[data-android-app='true'] .android-dock-search {
-    top: calc(var(--anp-safe-top, env(safe-area-inset-top, 0px)) + 4px);
-    bottom: auto;
+    top: auto;
+    bottom: calc(5px + var(--anp-safe-bottom, env(safe-area-inset-bottom, 0px)) + 3px);
     transform: translateY(0);
   }
 
   html[data-android-app='true'] .android-dock-search:hover {
     transform: translateY(0);
+  }
+}
+
+@media (orientation: portrait) and (max-width: 599px) {
+  html[data-android-app='true'] .android-dock-search,
+  html[data-android-app='true'] .android-dock-search.is-open {
+    border-color: color-mix(in srgb, var(--border) 80%, transparent);
+    background: color-mix(in srgb, var(--bg-secondary) 10%, transparent);
+    box-shadow: 0 8px 26px color-mix(in srgb, var(--shadow-color) 40%, transparent);
+    color: var(--text-secondary);
+    -webkit-backdrop-filter: blur(10px) saturate(130%);
+    backdrop-filter: blur(10px) saturate(130%);
+  }
+
+  html[data-android-app='true'] .android-dock-search.active,
+  html[data-android-app='true'] .android-dock-search.is-open {
+    color: var(--system-accent);
+  }
+}
+
+@media (orientation: landscape), (min-width: 600px) {
+  html[data-android-app='true'] .android-dock-search,
+  html[data-android-app='true'] .android-dock-search.is-open {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--text-secondary);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  html[data-android-app='true'] .android-dock-search.active,
+  html[data-android-app='true'] .android-dock-search.is-open {
+    color: var(--system-accent);
   }
 }

@@ -3,13 +3,14 @@ import { useNavigate } from 'react-router-dom';
 import type { Track } from '../services/MusicLibrary';
 import AlphaNumericIndex, { buildAlphaNumericIndex } from '../components/AlphaNumericIndex';
 import CollectionContextMenu from '../components/CollectionContextMenu';
+import ShufflePlayButton from '../components/ShufflePlayButton';
 import {
   getLibraryItemHash,
   getLibraryItemPath,
   useScrollToLibraryItem,
 } from '../utils/libraryNavigation';
 import { sortCollectionTracks } from '../utils/sortCollectionTracks';
-import { splitArtistCredits } from '../utils/artistCredits';
+import { getArtistGroupNames } from '../utils/artistCredits';
 import { compareAlphaNumericFirst } from '../utils/alphaNumericSort';
 import { useArtistImage } from '../services/artistImages';
 import { useAndroidAlbumArtwork } from '../hooks/useAndroidAlbumArtwork';
@@ -69,6 +70,8 @@ const ArtistCard = ({ artist, allowImageDownload, onOpen, onPlayTrack }: ArtistC
             alt={`${artist.name}`}
             loading='lazy'
             decoding='async'
+            width={300}
+            height={300}
             onError={() => setFailedImageUrl(imageUrl ?? null)}
           />
         ) : (
@@ -146,7 +149,7 @@ const ArtistsPage = ({
       { id: string; name: string; albums: Set<string>; tracks: Track[] }
     >();
     tracks.forEach((track) => {
-      splitArtistCredits(track.artist).forEach((artistName) => {
+      getArtistGroupNames(track.artist, track.albumArtist).forEach((artistName) => {
         const id = artistName.toLocaleLowerCase();
         const artist = artistsByName.get(id) ?? {
           id,
@@ -202,17 +205,11 @@ const ArtistsPage = ({
             <p className='artist-count'>{artists.length} artists</p>
           </div>
           <div className='artists-header-actions'>
-            <button
-              className='shuffle-play-button'
-              type='button'
+            <ShufflePlayButton
+              className='shuffle-play-button--narrow-header'
               disabled={tracks.length === 0}
               onClick={() => onShufflePlay(tracks)}
-            >
-              <span className='material-symbols-outlined' aria-hidden='true'>
-                shuffle
-              </span>
-              Shuffle &amp; Play
-            </button>
+            />
             {artists.length > 0 && (
               <>
                 <AndroidLibrarySortMenu

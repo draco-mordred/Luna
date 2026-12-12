@@ -1,6 +1,7 @@
 import {
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -37,6 +38,7 @@ const ANDROID_NOW_PLAYING_LANDSCAPE_QUEUE_QUERY =
 const ANDROID_NOW_PLAYING_PORTRAIT_QUERY = '(orientation: portrait)';
 const ANDROID_NOW_PLAYING_QUEUE_TRANSITION_MS = 730;
 const ANDROID_NOW_PLAYING_QUEUE_ROW_TRANSITION_MS = 320;
+const ANDROID_NOW_PLAYING_LYRICS_TRANSITION_MS = 450;
 const ANDROID_NOW_PLAYING_MENU_TRANSITION_MS = 180;
 
 const AndroidNowPlayingMarquee = ({ text }: { text: string }) => {
@@ -92,6 +94,7 @@ const AndroidNowPlayingMarquee = ({ text }: { text: string }) => {
 interface AndroidNowPlayingProps {
   track?: Track | null;
   artwork: ReactNode;
+  hasArtwork: boolean;
   isPlaying: boolean;
   isLoved: boolean;
   canToggleLove: boolean;
@@ -125,7 +128,6 @@ interface AndroidNowPlayingProps {
   showSyncedLyrics: boolean;
   onToggleLyrics: () => void;
   onToggleSyncedLyrics: () => void;
-  onCloseLyrics: () => void;
   showPlayQueue: boolean;
   playQueue: Track[];
   onTogglePlayQueue: () => void;
@@ -145,6 +147,7 @@ interface AndroidNowPlayingProps {
 const AndroidNowPlaying = ({
   track,
   artwork,
+  hasArtwork,
   isPlaying,
   isLoved,
   canToggleLove,
@@ -178,7 +181,6 @@ const AndroidNowPlaying = ({
   showSyncedLyrics,
   onToggleLyrics,
   onToggleSyncedLyrics,
-  onCloseLyrics,
   showPlayQueue,
   playQueue,
   onTogglePlayQueue,
@@ -207,18 +209,89 @@ const AndroidNowPlaying = ({
     () => window.matchMedia(ANDROID_NOW_PLAYING_PORTRAIT_QUERY).matches
   );
   const [isPortraitQueueClosing, setIsPortraitQueueClosing] = useState(false);
+  const [isLyricsClosing, setIsLyricsClosing] = useState(false);
+  const [activeDisplay, setActiveDisplay] = useState<'queue' | 'lyrics' | null>(() =>
+    showPlayQueue ? 'queue' : showLyrics && lyricsAvailable ? 'lyrics' : null
+  );
   const isQueueLayoutOpen = showPlayQueue || (isPortraitLayout && isPortraitQueueClosing);
   const isQueueClosing = isPortraitLayout && isPortraitQueueClosing && !showPlayQueue;
-  const isPortraitLyricsOpen =
-    showLyrics && lyricsAvailable && isPortraitLayout && !isQueueLayoutOpen;
+  const isLyricsOpen = showLyrics && lyricsAvailable;
+  const isLyricsClosingActive = isLyricsClosing && !isQueueLayoutOpen && !isLyricsOpen;
+  const isLyricsLayoutOpen = isLyricsOpen || isLyricsClosingActive;
+  const isQueueFront = activeDisplay === 'queue' && isQueueLayoutOpen;
+  const isLyricsFront = activeDisplay === 'lyrics' && isLyricsLayoutOpen;
+  const isAnyDisplayOpen = (isQueueLayoutOpen && isInlineQueue) || isLyricsLayoutOpen;
+  const isDisplayClosing = (isQueueClosing && isInlineQueue) || isLyricsClosingActive;
   const hasPlainLyrics = Boolean(plainLyricsText.trim());
   const canSwitchLyricsMode = syncedLyrics.length > 0 && hasPlainLyrics;
-  const lyricsToggleLabel = !showLyrics
-    ? 'Show lyrics'
-    : canSwitchLyricsMode && showSyncedLyrics
-      ? 'Switch to plain lyrics'
-      : 'Hide lyrics';
+  const lyricsToggleLabel =
+    !isLyricsFront || !showLyrics
+      ? 'Show lyrics'
+      : canSwitchLyricsMode && showSyncedLyrics
+        ? 'Switch to plain lyrics'
+        : 'Hide lyrics';
+  const queueToggleLabel = showPlayQueue
+    ? isQueueFront
+      ? 'Close play queue'
+      : 'Show play queue'
+    : 'Open play queue';
+  const handleLyricsToggle = () => {
+    if (isLyricsOpen && !isLyricsFront) {
+      setActiveDisplay('lyrics');
+      return;
+    }
+
+    if (!isLyricsOpen) {
+      setActiveDisplay('lyrics');
+      setIsLyricsClosing(false);
+      setIsPortraitQueueClosing(false);
+      onToggleLyrics();
+      return;
+    }
+
+    const shouldCloseLyrics = !(canSwitchLyricsMode && showSyncedLyrics);
+    if (shouldCloseLyrics && isQueueLayoutOpen && showPlayQueue) {
+      setActiveDisplay('queue');
+      setIsLyricsClosing(false);
+    } else if (shouldCloseLyrics) {
+      setIsLyricsClosing(true);
+    }
+    onToggleLyrics();
+  };
+  const handleSyncedLyricsToggle = () => {
+    if (!showLyrics) {
+      setActiveDisplay('lyrics');
+      setIsLyricsClosing(false);
+      setIsPortraitQueueClosing(false);
+    }
+    onToggleSyncedLyrics();
+  };
   const currentSyncedLyricTime = syncedLyrics[currentSyncedLyricIndex]?.time;
+  const syncedLyricGroups = useMemo(() => {
+    const groups: Array<{
+      key: string;
+      time: number;
+      lines: string[];
+      firstIndex: number;
+    }> = [];
+
+    syncedLyrics.forEach((line, index) => {
+      const currentGroup = groups[groups.length - 1];
+      if (currentGroup && Math.abs(currentGroup.time - line.time) < 0.001) {
+        currentGroup.lines.push(line.text);
+        return;
+      }
+
+      groups.push({
+        key: `${line.time}:${index}`,
+        time: line.time,
+        lines: [line.text],
+        firstIndex: index,
+      });
+    });
+
+    return groups;
+  }, [syncedLyrics]);
   const isMoreMenuClosing = isMoreMenuMounted && !moreMenuOpen;
   const moreMenuRef = useRef<HTMLDivElement>(null);
   const moreMenuElementRef = useRef<HTMLDivElement>(null);
@@ -253,7 +326,7 @@ const AndroidNowPlaying = ({
         aria-label={lyricsToggleLabel}
         aria-pressed={showLyrics}
         disabled={!lyricsAvailable}
-        onClick={onToggleLyrics}
+        onClick={handleLyricsToggle}
       >
         <span className='material-symbols-outlined' aria-hidden='true'>
           lyrics
@@ -262,7 +335,7 @@ const AndroidNowPlaying = ({
       <button
         type='button'
         className={`android-now-playing-bottom-action${showPlayQueue ? ' is-active' : ''}`}
-        aria-label={showPlayQueue ? 'Close play queue' : 'Open play queue'}
+        aria-label={queueToggleLabel}
         aria-pressed={showPlayQueue}
         onClick={togglePlayQueue}
       >
@@ -360,9 +433,9 @@ const AndroidNowPlaying = ({
       const maxHeight = Math.min(maxMenuHeight, bottomBoundary - topBoundary);
       if (availableWidth <= 0 || maxHeight <= 0) return;
 
-      const menuWidth = Math.min(256, contentBounds.width * 0.4, availableWidth);
+      const menuWidth = Math.min(320, contentBounds.width * 0.8, availableWidth);
       if (menuWidth <= 0) return;
-      const menuScale = Math.min(1, menuWidth / 256, maxHeight / 360);
+      const menuScale = Math.min(1, maxHeight / 360);
       menu.style.setProperty('--anp-menu-scale', `${menuScale}`);
       menu.style.width = `${menuWidth}px`;
       menu.style.maxHeight = `${maxHeight}px`;
@@ -428,21 +501,42 @@ const AndroidNowPlaying = ({
   }, []);
 
   useEffect(() => {
-    if (!isPortraitLyricsOpen || !showSyncedLyrics) return;
+    if (!isLyricsClosing) return undefined;
+    const duration = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 1
+      : ANDROID_NOW_PLAYING_LYRICS_TRANSITION_MS;
+    const timeout = window.setTimeout(() => setIsLyricsClosing(false), duration);
+    return () => window.clearTimeout(timeout);
+  }, [isLyricsClosing]);
+
+  useEffect(() => {
+    if (!isLyricsOpen || !isLyricsFront || !showSyncedLyrics) return;
 
     const container = lyricsScrollRef.current;
     const activeLine = activeSyncedLyricRef.current;
     if (!container || !activeLine) return;
 
-    const containerBounds = container.getBoundingClientRect();
-    const activeLineBounds = activeLine.getBoundingClientRect();
-    const activeLineTop = container.scrollTop + activeLineBounds.top - containerBounds.top;
-    const scrollTop = Math.max(0, activeLineTop - container.clientHeight * 0.24);
-    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      ? 'auto'
-      : 'smooth';
-    container.scrollTo({ top: scrollTop, behavior });
-  }, [currentSyncedLyricIndex, isPortraitLyricsOpen, showSyncedLyrics, track?.id]);
+    const centerActiveLine = () => {
+      const containerBounds = container.getBoundingClientRect();
+      const activeLineBounds = activeLine.getBoundingClientRect();
+      const activeLineCenter =
+        container.scrollTop +
+        activeLineBounds.top -
+        containerBounds.top +
+        activeLineBounds.height / 2;
+      const scrollTop = activeLineCenter - container.clientHeight / 2;
+      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'auto'
+        : 'smooth';
+      container.scrollTo({ top: scrollTop, behavior });
+    };
+
+    centerActiveLine();
+    const resizeObserver = new ResizeObserver(centerActiveLine);
+    resizeObserver.observe(container);
+    resizeObserver.observe(activeLine);
+    return () => resizeObserver.disconnect();
+  }, [currentSyncedLyricIndex, isLyricsFront, isLyricsOpen, showSyncedLyrics, track?.id]);
 
   useEffect(() => {
     if (!isPortraitQueueClosing) return undefined;
@@ -454,11 +548,31 @@ const AndroidNowPlaying = ({
   }, [isPortraitQueueClosing]);
 
   const togglePlayQueue = () => {
-    setIsPortraitQueueClosing(isPortraitLayout && showPlayQueue);
-    onTogglePlayQueue();
+    if (!showPlayQueue) {
+      setActiveDisplay('queue');
+      setIsLyricsClosing(false);
+      setIsPortraitQueueClosing(false);
+      onTogglePlayQueue();
+      return;
+    }
+
+    if (!isQueueFront) {
+      setActiveDisplay('queue');
+      return;
+    }
+
+    const revealLyrics = isLyricsOpen;
+    setActiveDisplay(revealLyrics ? 'lyrics' : 'queue');
+    setIsLyricsClosing(false);
+    setIsPortraitQueueClosing(isPortraitLayout && !revealLyrics);
+    onClosePlayQueue();
   };
   const closePlayQueue = () => {
-    setIsPortraitQueueClosing(isPortraitLayout && showPlayQueue);
+    if (!showPlayQueue) return;
+    const revealLyrics = isLyricsOpen;
+    setActiveDisplay(revealLyrics ? 'lyrics' : 'queue');
+    setIsLyricsClosing(false);
+    setIsPortraitQueueClosing(isPortraitLayout && !revealLyrics);
     onClosePlayQueue();
   };
 
@@ -573,7 +687,7 @@ const AndroidNowPlaying = ({
       <p className='android-now-playing-empty-queue'>No upcoming tracks.</p>
     );
 
-  const lyricsSection = isPortraitLyricsOpen ? (
+  const lyricsSection = isLyricsLayoutOpen ? (
     <section className='android-now-playing-lyrics-content' aria-label='Lyrics'>
       {showSyncedLyrics && syncedLyrics.length > 0 ? (
         <div
@@ -581,21 +695,26 @@ const AndroidNowPlaying = ({
           className='android-now-playing-lyrics-scroll is-synced'
           dir='auto'
         >
-          {syncedLyrics.map((line, index) => {
-            const isActive =
-              currentSyncedLyricTime !== undefined &&
-              Math.abs(line.time - currentSyncedLyricTime) < 0.001;
+          {syncedLyricGroups.map((group) => {
+            const isActive = group.firstIndex === currentSyncedLyricIndex;
             const isPast =
-              currentSyncedLyricTime !== undefined && line.time < currentSyncedLyricTime;
+              currentSyncedLyricTime !== undefined && group.time < currentSyncedLyricTime;
 
             return (
               <p
-                key={`${line.time}-${index}`}
-                ref={index === currentSyncedLyricIndex ? activeSyncedLyricRef : null}
+                key={group.key}
+                ref={isActive ? activeSyncedLyricRef : null}
                 className={`android-now-playing-synced-line${isActive ? ' is-active' : ''}${isPast ? ' is-past' : ' is-upcoming'}`}
                 aria-current={isActive ? 'true' : undefined}
               >
-                {line.text || ' '}
+                {group.lines.map((line, index) => (
+                  <span
+                    className='android-now-playing-synced-line-text'
+                    key={`${group.key}-${index}`}
+                  >
+                    {line || ' '}
+                  </span>
+                ))}
               </p>
             );
           })}
@@ -615,7 +734,7 @@ const AndroidNowPlaying = ({
   ) : null;
 
   const progressSection = (
-    <div className='android-now-playing-progress' aria-hidden={isPortraitLyricsOpen}>
+    <div className='android-now-playing-progress' aria-hidden={isAnyDisplayOpen}>
       <div className='mini-progress-input-wrap android-now-playing-progress-input-wrap'>
         <div className='mini-progress-track' aria-hidden='true'>
           <div
@@ -628,11 +747,13 @@ const AndroidNowPlaying = ({
         <input
           type='range'
           className='mini-progress-bar'
+          name='android-now-playing-track-progress'
           aria-label='Track progress'
           min={0}
           max={Math.max(duration, 1)}
           step={0.1}
           value={duration > 0 ? Math.min(currentTime, duration) : 0}
+          tabIndex={isAnyDisplayOpen ? -1 : undefined}
           disabled={!track || duration <= 0}
           onChange={(event) => onSeek(event.currentTarget.valueAsNumber)}
         />
@@ -643,6 +764,7 @@ const AndroidNowPlaying = ({
           type='button'
           aria-label={durationTimeAction}
           aria-pressed={durationTimeLabel.startsWith('-')}
+          tabIndex={isAnyDisplayOpen ? -1 : undefined}
           disabled={!track || duration <= 0}
           onClick={onToggleDuration}
         >
@@ -652,6 +774,77 @@ const AndroidNowPlaying = ({
     </div>
   );
 
+  const queueSection =
+    isQueueLayoutOpen && isInlineQueue ? (
+      <section
+        className='android-now-playing-queue-inline'
+        aria-label='Play queue'
+        aria-hidden={!isQueueFront}
+      >
+        <div className='android-now-playing-queue-modes' aria-label='Playback modes'>
+          <button
+            type='button'
+            className={isShuffled ? 'is-active' : ''}
+            aria-label='Toggle shuffle'
+            aria-pressed={isShuffled}
+            disabled={!track}
+            onClick={onToggleShuffle}
+          >
+            <span className='material-symbols-outlined' aria-hidden='true'>
+              shuffle
+            </span>
+            <span className='android-now-playing-queue-mode-label'>Shuffle</span>
+          </button>
+          <button
+            type='button'
+            className={repeatMode !== 'off' ? 'is-active' : ''}
+            aria-label='Toggle repeat'
+            aria-pressed={repeatMode !== 'off'}
+            disabled={!track}
+            onClick={onToggleRepeat}
+          >
+            <span className='material-symbols-outlined' aria-hidden='true'>
+              {repeatMode === 'one' ? 'repeat_one' : 'repeat'}
+            </span>
+            <span className='android-now-playing-queue-mode-label'>Repeat</span>
+          </button>
+          {autoplayButton}
+          <button
+            type='button'
+            className='android-now-playing-add-songs android-now-playing-queue-mode-add-songs'
+            aria-label='Add songs to queue'
+            onClick={() => {
+              closePlayQueue();
+              onAddSongsToQueue();
+            }}
+          >
+            <span className='material-symbols-outlined' aria-hidden='true'>
+              add
+            </span>
+          </button>
+        </div>
+        <div
+          className='android-now-playing-queue-list android-now-playing-queue-scroll'
+          ref={queueScrollRef}
+          onScroll={captureQueueRowPositions}
+        >
+          {renderQueueHistory()}
+          <section className='anp-queue-section android-now-playing-queue-upcoming'>
+            <div className='android-now-playing-queue-heading'>
+              <h2>Queue</h2>
+              <button type='button' disabled={playQueue.length === 0} onClick={onClearQueue}>
+                Clear
+              </button>
+            </div>
+            {renderUpcomingQueue()}
+          </section>
+        </div>
+        {isLandscapeQueue && (
+          <div className='android-now-playing-queue-footer'>{renderQueueFooterActions()}</div>
+        )}
+      </section>
+    ) : null;
+
   const selectTrackMenuAction = (action: AndroidTrackMenuAction) => {
     setMoreMenuOpen(false);
     setPlaylistMenuOpen(false);
@@ -660,18 +853,26 @@ const AndroidNowPlaying = ({
 
   return (
     <div
-      className={`android-now-playing-screen${isQueueLayoutOpen ? ' is-queue-open' : ''}${isQueueClosing ? ' is-queue-closing' : ''}${isPortraitLyricsOpen ? ' is-lyrics-open' : ''}${isPortraitLyricsOpen && showSyncedLyrics && syncedLyrics.length > 0 ? ' is-synced-lyrics' : ''}`}
+      className={`android-now-playing-screen${hasArtwork ? ' has-artwork' : ' is-default-art'}${isQueueLayoutOpen ? ' is-queue-open' : ''}${isQueueClosing ? ' is-queue-closing' : ''}${isLyricsLayoutOpen ? ' is-lyrics-open' : ''}${isLyricsClosingActive ? ' is-lyrics-closing' : ''}${isAnyDisplayOpen ? ' is-display-open' : ''}${isDisplayClosing ? ' is-display-closing' : ''}${isQueueFront ? ' is-queue-front' : ''}${isLyricsFront ? ' is-lyrics-front' : ''}${isLyricsLayoutOpen && showSyncedLyrics && syncedLyrics.length > 0 ? ' is-synced-lyrics' : ''}`}
       data-playback-state={isPlaying ? 'playing' : 'paused'}
       aria-label='Now Playing'
     >
       <div className='android-now-playing-backdrop' aria-hidden='true'>
+        <div className='android-now-playing-backdrop-blur'>
+          {artwork || (
+            <div className='android-now-playing-default-art'>
+              <span className='material-symbols-outlined'>album</span>
+            </div>
+          )}
+        </div>
+        <div className='android-now-playing-backdrop-tint' />
+      </div>
+      <div className='android-now-playing-portrait-art' aria-hidden='true'>
         {artwork || (
           <div className='android-now-playing-default-art'>
             <span className='material-symbols-outlined'>album</span>
           </div>
         )}
-        <div className='android-now-playing-backdrop-tint' />
-        <div className='android-now-playing-backdrop-blur' />
       </div>
       <div className='android-now-playing-landscape-art' aria-hidden='true'>
         {artwork || (
@@ -680,11 +881,12 @@ const AndroidNowPlaying = ({
           </div>
         )}
       </div>
+      <div className='android-now-playing-content-scrim' aria-hidden='true' />
 
       <main className='android-now-playing-content'>
         <div className='android-now-playing-control-panel'>
           <div className='android-now-playing-track-row'>
-            {((isQueueLayoutOpen && isInlineQueue) || isPortraitLyricsOpen) && (
+            {((isQueueLayoutOpen && isInlineQueue) || isLyricsLayoutOpen) && (
               <div className='android-now-playing-queue-current-art' aria-hidden='true'>
                 {artwork || (
                   <div className='android-now-playing-default-art'>
@@ -749,7 +951,7 @@ const AndroidNowPlaying = ({
                           aria-checked={showSyncedLyrics}
                           onClick={() => {
                             setMoreMenuOpen(false);
-                            onToggleSyncedLyrics();
+                            handleSyncedLyricsToggle();
                           }}
                         >
                           <span className='material-symbols-outlined' aria-hidden='true'>
@@ -832,82 +1034,25 @@ const AndroidNowPlaying = ({
             </div>
           </div>
 
-          {isPortraitLyricsOpen && (
-            <div className='android-now-playing-lyrics-progress-region'>
-              {lyricsSection}
-              {progressSection}
-            </div>
-          )}
-
-          {isQueueLayoutOpen && isInlineQueue && (
-            <section className='android-now-playing-queue-inline' aria-label='Play queue'>
-              <div className='android-now-playing-queue-modes' aria-label='Playback modes'>
-                <button
-                  type='button'
-                  className={isShuffled ? 'is-active' : ''}
-                  aria-label='Toggle shuffle'
-                  aria-pressed={isShuffled}
-                  disabled={!track}
-                  onClick={onToggleShuffle}
-                >
-                  <span className='material-symbols-outlined' aria-hidden='true'>
-                    shuffle
-                  </span>
-                  <span className='android-now-playing-queue-mode-label'>Shuffle</span>
-                </button>
-                <button
-                  type='button'
-                  className={repeatMode !== 'off' ? 'is-active' : ''}
-                  aria-label='Toggle repeat'
-                  aria-pressed={repeatMode !== 'off'}
-                  disabled={!track}
-                  onClick={onToggleRepeat}
-                >
-                  <span className='material-symbols-outlined' aria-hidden='true'>
-                    {repeatMode === 'one' ? 'repeat_one' : 'repeat'}
-                  </span>
-                  <span className='android-now-playing-queue-mode-label'>Repeat</span>
-                </button>
-                {autoplayButton}
-                <button
-                  type='button'
-                  className='android-now-playing-add-songs android-now-playing-queue-mode-add-songs'
-                  aria-label='Add songs to queue'
-                  onClick={() => {
-                    closePlayQueue();
-                    onAddSongsToQueue();
-                  }}
-                >
-                  <span className='material-symbols-outlined' aria-hidden='true'>
-                    add
-                  </span>
-                </button>
-              </div>
+          <div className='android-now-playing-lyrics-progress-region android-now-playing-display-stack'>
+            {lyricsSection && (
               <div
-                className='android-now-playing-queue-list android-now-playing-queue-scroll'
-                ref={queueScrollRef}
-                onScroll={captureQueueRowPositions}
+                className={`android-now-playing-display-layer android-now-playing-lyrics-layer${isLyricsFront ? ' is-front' : ''}${isLyricsClosingActive ? ' is-closing' : ''}`}
+                aria-hidden={!isLyricsFront}
               >
-                {renderQueueHistory()}
-                <section className='anp-queue-section android-now-playing-queue-upcoming'>
-                  <div className='android-now-playing-queue-heading'>
-                    <h2>Queue</h2>
-                    <button type='button' disabled={playQueue.length === 0} onClick={onClearQueue}>
-                      Clear
-                    </button>
-                  </div>
-                  {renderUpcomingQueue()}
-                </section>
+                {lyricsSection}
               </div>
-              {isLandscapeQueue && (
-                <div className='android-now-playing-queue-footer'>
-                  {renderQueueFooterActions()}
-                </div>
-              )}
-            </section>
-          )}
-
-          {!isPortraitLyricsOpen && progressSection}
+            )}
+            {queueSection && (
+              <div
+                className={`android-now-playing-display-layer android-now-playing-queue-layer${isQueueFront ? ' is-front' : ''}${isQueueClosing ? ' is-closing' : ''}`}
+                aria-hidden={!isQueueFront}
+              >
+                {queueSection}
+              </div>
+            )}
+            {progressSection}
+          </div>
 
           <div className='android-now-playing-controls'>
             <button
@@ -970,21 +1115,17 @@ const AndroidNowPlaying = ({
                 <path className='volume-speaker' d='M3 9v6h4l5 4V5L7 9H3Z' />
                 {volume === 0 ? (
                   <path className='volume-mute-mark' d='m16 9 5 6m0-6-5 6' />
-                ) : volume < 0.5 ? (
-                  <path className='volume-wave' d='M15.5 9.5a4 4 0 0 1 0 5' />
                 ) : (
-                  <>
-                    <path className='volume-wave' d='M15.5 9.5a4 4 0 0 1 0 5' />
-                    <path className='volume-wave' d='M18.5 6.5a8 8 0 0 1 0 11' />
-                  </>
+                  <path className='volume-wave' d='M15.5 9.5a4 4 0 0 1 0 5' />
                 )}
               </svg>
               <span className='material-symbols-outlined' aria-hidden='true'>
-                {volume === 0 ? 'volume_off' : volume < 0.5 ? 'volume_down' : 'volume_up'}
+                {volume === 0 ? 'volume_off' : 'volume_down'}
               </span>
             </button>
             <input
               type='range'
+              name='android-now-playing-volume'
               aria-label='Volume'
               min={0}
               max={1}
@@ -1008,7 +1149,7 @@ const AndroidNowPlaying = ({
               aria-label={lyricsToggleLabel}
               aria-pressed={showLyrics}
               disabled={!lyricsAvailable}
-              onClick={onToggleLyrics}
+              onClick={handleLyricsToggle}
             >
               <span className='material-symbols-outlined' aria-hidden='true'>
                 lyrics
@@ -1043,7 +1184,10 @@ const AndroidNowPlaying = ({
       </main>
 
       {isQueueLayoutOpen && !isInlineQueue && (
-        <div className='android-now-playing-overlay android-now-playing-queue-overlay'>
+        <div
+          className={`android-now-playing-overlay android-now-playing-queue-overlay${isQueueFront ? '' : ' is-behind'}`}
+          aria-hidden={!isQueueFront}
+        >
           <button
             type='button'
             className='android-now-playing-overlay-backdrop'
@@ -1083,38 +1227,6 @@ const AndroidNowPlaying = ({
               </div>
             )}
             <div className='android-now-playing-queue-sheet-autoplay'>{autoplayButton}</div>
-          </section>
-        </div>
-      )}
-
-      {showLyrics && lyricsAvailable && !isQueueLayoutOpen && !isPortraitLayout && (
-        <div className='android-now-playing-overlay'>
-          <button
-            type='button'
-            className='android-now-playing-overlay-backdrop'
-            aria-label='Close lyrics'
-            onClick={onCloseLyrics}
-          />
-          <section
-            className='android-now-playing-sheet android-now-playing-lyrics-sheet'
-            role='dialog'
-            aria-modal='true'
-            aria-label='Lyrics'
-          >
-            <header className='android-now-playing-sheet-header'>
-              <div>
-                <h2>Lyrics</h2>
-                <p>{track?.name || 'Now Playing'}</p>
-              </div>
-              <button type='button' aria-label='Close lyrics' onClick={onCloseLyrics}>
-                <span className='material-symbols-outlined' aria-hidden='true'>
-                  close
-                </span>
-              </button>
-            </header>
-            <div className='android-now-playing-lyrics-text' dir='auto'>
-              {lyricsText || 'Lyrics are not available for this track.'}
-            </div>
           </section>
         </div>
       )}

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-const CACHE_PREFIX = 'luna-artist-image:v2:';
+const CACHE_PREFIX = 'luna-artist-image:v3:';
 const IMAGE_DATABASE_NAME = 'luna-artist-images';
 const IMAGE_DATABASE_VERSION = 1;
 const IMAGE_STORE_NAME = 'images';
@@ -9,23 +9,24 @@ const IMAGE_CACHE_DURATION = 30 * 24 * 60 * 60 * 1000;
 const MISS_CACHE_DURATION = 24 * 60 * 60 * 1000;
 
 interface CachedArtistImage {
+  isMusicRelated: boolean;
   imageUrl: string | null;
   biography?: string | null;
   articleUrl?: string | null;
   expiresAt: number;
 }
 
+interface WikipediaPage {
+  title?: string;
+  thumbnail?: { source?: string };
+  extract?: string;
+  fullurl?: string;
+  categories?: Array<{ title?: string }>;
+}
+
 interface WikipediaSearchResponse {
   query?: {
-    pages?: Record<
-      string,
-      {
-        title?: string;
-        thumbnail?: { source?: string };
-        extract?: string;
-        fullurl?: string;
-      }
-    >;
+    pages?: Record<string, WikipediaPage>;
   };
 }
 
@@ -41,10 +42,14 @@ interface WikimediaCommonsSearchResponse {
 }
 
 export interface ArtistWebInfo {
+  isMusicRelated: boolean;
   imageUrl: string | null;
   biography: string | null;
   articleUrl: string | null;
 }
+
+const MUSIC_ARTIST_ROLE_PATTERN =
+  /\b(?:musicians?|singers?|songwriters?|rappers?|vocalists?|composers?|instrumentalists?|guitarists?|pianists?|drummers?|bassists?|keyboardists?|violinists?|conductors?|lyricists?|disc jockeys?|djs?|record producers?|music producers?|music directors?|recording artists?|music artists?|bands?|musical groups?|music groups?|orchestras?|choirs?)\b/i;
 
 const imageCache = new Map<string, CachedArtistImage>();
 const pendingRequests = new Map<string, Promise<ArtistWebInfo>>();
@@ -54,17 +59,49 @@ let imageDatabasePromise: Promise<IDBDatabase> | null = null;
 
 const normalizeArtistName = (artist: string) => artist.trim().toLocaleLowerCase();
 
+const normalizeArticleTitle = (title: string) =>
+  normalizeArtistName(title.replace(/_/g, ' ').replace(/\s+\([^)]*\)$/, ''));
+
+const isMusicArtistPage = (page: WikipediaPage) =>
+  Boolean(
+    page &&
+    (page.categories?.some((category) => MUSIC_ARTIST_ROLE_PATTERN.test(category.title ?? '')) ||
+      MUSIC_ARTIST_ROLE_PATTERN.test((page.extract ?? '').slice(0, 500)))
+  );
+
+const isWikipediaArticleUrl = (value: string | undefined): value is string => {
+  if (!value) return false;
+  try {
+    const url = new URL(value);
+    return (
+      url.protocol === 'https:' &&
+      url.hostname === 'en.wikipedia.org' &&
+      url.pathname.startsWith('/wiki/')
+    );
+  } catch {
+    return false;
+  }
+};
+
+const emptyArtistInfo = (): ArtistWebInfo => ({
+  isMusicRelated: false,
+  imageUrl: null,
+  biography: null,
+  articleUrl: null,
+});
+
+const toArtistWebInfo = (entry: CachedArtistImage): ArtistWebInfo => ({
+  isMusicRelated: entry.isMusicRelated,
+  imageUrl: entry.imageUrl,
+  biography: entry.biography ?? null,
+  articleUrl: entry.articleUrl ?? null,
+});
+
 const requestPersistentImageStorage = () => {
   if (!navigator.storage?.persist) return;
-  void navigator.storage
-    .persist()
-    .then((persisted) => {
-      if (!persisted)
-        console.warn('Persistent storage was not granted for the artist image cache.');
-    })
-    .catch((error: unknown) => {
-      console.warn('Could not request persistent storage for the artist image cache:', error);
-    });
+  void navigator.storage.persist().catch((error: unknown) => {
+    console.warn('Could not request persistent storage for the artist image cache:', error);
+  });
 };
 
 const isWikimediaImageUrl = (value: string | undefined): value is string => {
@@ -77,12 +114,16 @@ const isWikimediaImageUrl = (value: string | undefined): value is string => {
   }
 };
 
-const readCachedImage = (key: string): CachedArtistImage | null => {
+const readCachedImage = (key: string, allowExpired = false): CachedArtistImage | null => {
   const memoryEntry = imageCache.get(key);
-  if (memoryEntry && memoryEntry.expiresAt > Date.now() && memoryEntry.biography !== undefined) {
-    return memoryEntry;
+  if (memoryEntry) {
+    const isValid =
+      typeof memoryEntry.expiresAt === 'number' &&
+      typeof memoryEntry.isMusicRelated === 'boolean' &&
+      memoryEntry.biography !== undefined;
+    if (isValid && (allowExpired || memoryEntry.expiresAt > Date.now())) return memoryEntry;
+    if (!isValid) imageCache.delete(key);
   }
-  imageCache.delete(key);
 
   try {
     const storedValue = window.localStorage.getItem(`${CACHE_PREFIX}${encodeURIComponent(key)}`);
@@ -90,20 +131,20 @@ const readCachedImage = (key: string): CachedArtistImage | null => {
     const entry = JSON.parse(storedValue) as CachedArtistImage;
     if (
       typeof entry.expiresAt !== 'number' ||
-      entry.expiresAt <= Date.now() ||
+      typeof entry.isMusicRelated !== 'boolean' ||
       (entry.imageUrl !== null && !isWikimediaImageUrl(entry.imageUrl)) ||
       (entry.biography !== undefined &&
         entry.biography !== null &&
         typeof entry.biography !== 'string') ||
       (entry.articleUrl !== undefined &&
         entry.articleUrl !== null &&
-        (typeof entry.articleUrl !== 'string' ||
-          !entry.articleUrl.startsWith('https://en.wikipedia.org/wiki/'))) ||
+        (typeof entry.articleUrl !== 'string' || !isWikipediaArticleUrl(entry.articleUrl))) ||
       entry.biography === undefined
     ) {
       window.localStorage.removeItem(`${CACHE_PREFIX}${encodeURIComponent(key)}`);
       return null;
     }
+    if (!allowExpired && entry.expiresAt <= Date.now()) return null;
     imageCache.set(key, entry);
     return entry;
   } catch (error) {
@@ -116,7 +157,10 @@ const writeCachedImage = (key: string, info: ArtistWebInfo) => {
   const entry = {
     ...info,
     expiresAt:
-      Date.now() + (info.imageUrl || info.biography ? IMAGE_CACHE_DURATION : MISS_CACHE_DURATION),
+      Date.now() +
+      (info.isMusicRelated && (info.imageUrl || info.biography)
+        ? IMAGE_CACHE_DURATION
+        : MISS_CACHE_DURATION),
   };
   imageCache.set(key, entry);
   try {
@@ -134,11 +178,12 @@ const lookupArtistInfo = async (artist: string): Promise<ArtistWebInfo> => {
     gsrsearch: `intitle:${artist}`,
     gsrnamespace: '0',
     gsrlimit: '5',
+    cllimit: '50',
     exintro: '1',
     explaintext: '1',
     exchars: '1200',
     exsectionformat: 'plain',
-    prop: 'pageimages|extracts|info',
+    prop: 'pageimages|extracts|info|categories',
     inprop: 'url',
     piprop: 'thumbnail',
     pithumbsize: '800',
@@ -150,29 +195,29 @@ const lookupArtistInfo = async (artist: string): Promise<ArtistWebInfo> => {
   const timeoutId = window.setTimeout(() => controller.abort(), 8000);
   try {
     const response = await fetch(searchUrl, { signal: controller.signal });
-    if (!response.ok) {
-      console.warn(`Artist artwork lookup failed for "${artist}" (HTTP ${response.status}).`);
-      return { imageUrl: null, biography: null, articleUrl: null };
-    }
+    if (!response.ok) throw new Error(`Wikipedia artist lookup failed (HTTP ${response.status}).`);
 
     const data = (await response.json()) as WikipediaSearchResponse;
     const pages = Object.values(data.query?.pages ?? {});
-    const exactMatch = pages.find(
-      (page) => page.title?.trim().toLocaleLowerCase() === artist.trim().toLocaleLowerCase()
+    const artistKey = normalizeArtistName(artist);
+    const page = pages.find(
+      (candidate) =>
+        candidate.title &&
+        normalizeArticleTitle(candidate.title) === artistKey &&
+        isMusicArtistPage(candidate)
     );
-    const page = exactMatch ?? pages[0];
+    if (!page) return emptyArtistInfo();
+
     const wikipediaImageUrl = page?.thumbnail?.source;
     const imageUrl = isWikimediaImageUrl(wikipediaImageUrl)
       ? wikipediaImageUrl
       : await lookupCommonsArtistImage(artist);
     return {
+      isMusicRelated: true,
       imageUrl,
       biography: page?.extract?.trim() || null,
-      articleUrl: page?.fullurl?.startsWith('https://en.wikipedia.org/wiki/') ? page.fullurl : null,
+      articleUrl: isWikipediaArticleUrl(page.fullurl) ? page.fullurl : null,
     };
-  } catch (error) {
-    console.warn(`Could not fetch artist artwork for "${artist}":`, error);
-    return { imageUrl: null, biography: null, articleUrl: null };
   } finally {
     window.clearTimeout(timeoutId);
   }
@@ -221,15 +266,17 @@ const lookupCommonsArtistImage = async (artist: string): Promise<string | null> 
 
 export const getArtistInfo = (artist: string): Promise<ArtistWebInfo> => {
   const key = normalizeArtistName(artist);
-  if (!key) return Promise.resolve({ imageUrl: null, biography: null, articleUrl: null });
+  if (!key) return Promise.resolve(emptyArtistInfo());
 
-  const cachedImage = readCachedImage(key);
-  if (cachedImage) {
-    return Promise.resolve({
-      imageUrl: cachedImage.imageUrl,
-      biography: cachedImage.biography ?? null,
-      articleUrl: cachedImage.articleUrl ?? null,
-    });
+  const isOffline = typeof navigator !== 'undefined' && !navigator.onLine;
+  const cachedInfo = readCachedImage(key, isOffline);
+  if (cachedInfo && (isOffline || cachedInfo.expiresAt > Date.now())) {
+    return Promise.resolve(toArtistWebInfo(cachedInfo));
+  }
+
+  const staleInfo = readCachedImage(key, true);
+  if (isOffline) {
+    return Promise.resolve(staleInfo ? toArtistWebInfo(staleInfo) : emptyArtistInfo());
   }
 
   const pendingRequest = pendingRequests.get(key);
@@ -242,7 +289,8 @@ export const getArtistInfo = (artist: string): Promise<ArtistWebInfo> => {
     })
     .catch((error: unknown) => {
       console.warn(`Could not resolve web information for "${artist}":`, error);
-      const emptyInfo = { imageUrl: null, biography: null, articleUrl: null };
+      if (staleInfo) return toArtistWebInfo(staleInfo);
+      const emptyInfo = emptyArtistInfo();
       writeCachedImage(key, emptyInfo);
       return emptyInfo;
     });

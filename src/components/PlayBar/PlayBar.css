@@ -3438,16 +3438,23 @@ html[data-android-app='true'] .now-playing.android-now-playing > .now-playing-co
   display: flex;
   flex-direction: column;
   gap: 4px;
-  width: 180px;
+  width: max-content;
+  min-width: min(220px, calc(100vw - 24px));
+  max-width: min(340px, calc(100vw - 24px));
+  box-sizing: border-box;
   padding: 6px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: var(--bg-tertiary);
+  background: color-mix(in srgb, var(--bg-tertiary) 82%, transparent);
   box-shadow: 0 8px 24px var(--shadow-color);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
 }
 
 .more-options-item {
   display: flex;
+  width: 100%;
+  min-width: 0;
   align-items: center;
   gap: 10px;
   padding: 10px;
@@ -4190,12 +4197,12 @@ html[data-android-app='true'] .now-playing.android-now-playing > .now-playing-co
 }
 
 html[data-seekbar-style='windows'] {
-  --seekbar-height: 3px;
+  --seekbar-height: 4px;
   --seekbar-radius: 999px;
-  --seekbar-thumb-size: 10px;
+  --seekbar-thumb-size: 18px;
   --seekbar-thumb-radius: 50%;
-  --seekbar-fill: #4cc2ff;
-  --seekbar-track: var(--surface-strong);
+  --seekbar-fill: #fff;
+  --seekbar-track: rgba(255, 255, 255, 0.34);
 }
 
 html[data-seekbar-style='vlc'] {
@@ -4368,10 +4375,43 @@ html[data-seekbar-style]:not([data-seekbar-style='default']) .mini-progress-bar:
   box-shadow: none;
 }
 
-html[data-seekbar-style='windows'] .progress-fill::after,
+html[data-seekbar-style='windows'] .progress-fill::after {
+  border: 6px solid #454545;
+  box-shadow: none;
+}
+
 html[data-seekbar-style='windows'] .mini-progress-track-fill::after {
-  border: 2px solid var(--bg-secondary);
-  box-shadow: 0 0 0 1px var(--seekbar-fill);
+  position: absolute;
+  top: 50%;
+  right: calc(var(--seekbar-thumb-size) / -2);
+  width: var(--seekbar-thumb-size);
+  height: var(--seekbar-thumb-size);
+  border: 6px solid #454545;
+  border-radius: var(--seekbar-thumb-radius);
+  background: var(--seekbar-fill);
+  content: '';
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+html[data-seekbar-style='windows']:not([data-seekbar-style='default'])
+  .mini-progress-bar::-webkit-slider-thumb {
+  width: 0;
+  height: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-seekbar-style='windows']:not([data-seekbar-style='default'])
+  .mini-progress-bar::-moz-range-thumb {
+  width: 0;
+  height: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 html[data-seekbar-style='samsung'] .progress-fill::after,
@@ -4643,11 +4683,6 @@ html[data-seekbar-style='default'] .mini-progress-bar::-moz-range-progress {
 html[data-seekbar-style='apple'] .time-display,
 html[data-seekbar-style='samsung'] .time-display {
   font-variant-numeric: tabular-nums;
-}
-
-html[data-seekbar-style='windows'] .progress-bar:hover,
-html[data-seekbar-style='windows'] .mini-progress-input-wrap:hover .mini-progress-track {
-  --seekbar-height: 5px;
 }
 
 html[data-seekbar-style='apple'] .progress-fill::after,

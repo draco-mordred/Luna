@@ -252,7 +252,6 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
     releaseUrl: string;
     downloadUrl: string;
   } | null>(null);
-  const [showDeveloperInfo, setShowDeveloperInfo] = useState(false);
   useEffect(() => {
     const api = window.electronAPI;
     if (!api) return undefined;
@@ -389,6 +388,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
                 <label className='toggle-switch'>
                   <input
                     type='checkbox'
+                    name='always-on-top'
                     checked={alwaysOnTop}
                     onChange={(event) => onAlwaysOnTopChange(event.currentTarget.checked)}
                     aria-label='Keep Luna always on top'
@@ -419,6 +419,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
                 <label className='toggle-switch'>
                   <input
                     type='checkbox'
+                    name='android-material-you'
                     checked={androidMaterialYouEnabled}
                     disabled={!androidMaterialYouAvailable}
                     onChange={(event) => onAndroidMaterialYouChange(event.currentTarget.checked)}
@@ -439,6 +440,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
                 <label className='toggle-switch'>
                   <input
                     type='checkbox'
+                    name='amoled-dark-mode'
                     checked={androidAmoledDarkMode}
                     disabled={themeMode === 'light'}
                     onChange={(event) =>
@@ -461,6 +463,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
             <div className='setting-control accent-color-control'>
               <input
                 type='color'
+                name='accent-color'
                 aria-label='Accent color'
                 value={accentColor}
                 onChange={(event) => {
@@ -488,6 +491,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
             <div className='setting-control'>
               <select
                 className='appearance-select'
+                name='icon-style'
                 aria-label='Icon style'
                 value={iconStyle}
                 onChange={(event) => onIconStyleChange(event.currentTarget.value as IconStyle)}
@@ -516,6 +520,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
               <div className='setting-control window-material-control'>
                 <select
                   className='appearance-select'
+                  name='app-background-material'
                   aria-label='App background material'
                   value={windowMaterial}
                   onChange={(event) =>
@@ -563,6 +568,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
             <div className='setting-control'>
               <select
                 className='appearance-select'
+                name='seekbar-style'
                 aria-label='Song seekbar style'
                 value={seekbarStyle}
                 onChange={(event) =>
@@ -586,6 +592,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
               <div className='setting-control'>
                 <select
                   className='appearance-select'
+                  name='desktop-playbar-style'
                   aria-label='Desktop playbar style'
                   value={desktopPlayBarStyle}
                   onChange={(event) =>
@@ -609,6 +616,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
               <div className='setting-control'>
                 <select
                   className='appearance-select'
+                  name='desktop-titlebar-style'
                   aria-label='Desktop title bar style'
                   value={desktopTitleBarStyle}
                   onChange={(event) =>
@@ -644,6 +652,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
               <label className='toggle-switch'>
                 <input
                   type='checkbox'
+                  name='remember-recent-media'
                   checked={rememberRecentMedia}
                   onChange={(event) =>
                     onRememberRecentMediaChange(event.currentTarget.checked)
@@ -732,6 +741,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
                   <label className='toggle-switch'>
                     <input
                       type='checkbox'
+                      name='show-browse-section'
                       aria-label='Show Browse section in sidebar'
                       checked={showBrowseSection}
                       onChange={(event) => onShowBrowseSectionChange(event.currentTarget.checked)}
@@ -749,6 +759,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
                   <label className='toggle-switch'>
                     <input
                       type='checkbox'
+                      name='show-radio-section'
                       aria-label='Show Radio section in sidebar'
                       checked={showRadioSection}
                       onChange={(event) => onShowRadioSectionChange(event.currentTarget.checked)}
@@ -778,6 +789,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
               <div className='range-slider'>
                 <input
                   type='range'
+                  name='crossfade-duration'
                   min={0}
                   max={10}
                   step={1}
@@ -804,6 +816,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
               <label className='toggle-switch'>
                 <input
                   type='checkbox'
+                  name='volume-normalization'
                   aria-label='Enable volume normalization'
                   checked={volumeNormalization}
                   onChange={(event) =>
@@ -823,6 +836,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
               <label className='toggle-switch'>
                 <input
                   type='checkbox'
+                  name='gapless-playback'
                   aria-label='Enable gapless playback'
                   checked={gaplessPlayback}
                   onChange={(event) => onGaplessPlaybackChange(event.currentTarget.checked)}
@@ -845,6 +859,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
                   <label className='toggle-switch'>
                     <input
                       type='checkbox'
+                      name='android-background-playback'
                       aria-label='Enable Android background playback and notification controls'
                       checked={androidBackgroundPlaybackEnabled}
                       onChange={(event) =>
@@ -864,6 +879,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
                   <label className='toggle-switch'>
                     <input
                       type='checkbox'
+                      name='android-lock-screen-controls'
                       aria-label='Show Android lock-screen media controls'
                       checked={androidLockScreenControlsEnabled}
                       disabled={!androidBackgroundPlaybackEnabled}
@@ -897,6 +913,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
               <label className='toggle-switch'>
                 <input
                   type='checkbox'
+                  name='show-lyrics'
                   aria-label='Show lyrics when available'
                   checked={showLyrics}
                   onChange={(event) => onShowLyricsChange(event.currentTarget.checked)}
@@ -914,6 +931,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
               <label className='toggle-switch'>
                 <input
                   type='checkbox'
+                  name='synchronize-lyrics-displays'
                   aria-label='Synchronize lyric displays'
                   checked={syncLyricsDisplay}
                   disabled={!showLyrics}
@@ -932,6 +950,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
               <label className='toggle-switch'>
                 <input
                   type='checkbox'
+                  name='show-synced-lyrics-on-playbar'
                   aria-label='Show synchronized lyrics on the play bar'
                   checked={showSyncedLyricsOnPlayBar}
                   disabled={!showLyrics}
@@ -954,6 +973,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
               <div className='setting-control'>
                 <select
                   className='appearance-select'
+                  name='android-playbar-style'
                   aria-label='Android playbar style'
                   value={androidPlayBarStyle}
                   onChange={(event) =>
@@ -980,6 +1000,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
             <div className='setting-control'>
               <select
                 className='appearance-select'
+                name='now-playing-layout'
                 aria-label='Now Playing layout'
                 value={nowPlayingLayout}
                 onChange={(event) =>
@@ -1003,6 +1024,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
               <label className='toggle-switch'>
                 <input
                   type='checkbox'
+                  name='auto-download-artist-images'
                   aria-label='Automatically download artist images'
                   checked={autoDownloadArtistImages}
                   onChange={(event) =>
@@ -1024,6 +1046,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
               <label className='toggle-switch'>
                 <input
                   type='checkbox'
+                  name='artist-image-background'
                   aria-label='Show artist image background in Now Playing'
                   checked={showArtistImageBackground}
                   disabled={!autoDownloadArtistImages}
@@ -1046,6 +1069,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
               <label className='toggle-switch'>
                 <input
                   type='checkbox'
+                  name='show-visualizer'
                   aria-label='Show visualizer in Now Playing'
                   checked={showVisualizer}
                   onChange={(event) => onShowVisualizerChange(event.currentTarget.checked)}
@@ -1062,6 +1086,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
             <div className='setting-control'>
               <select
                 className='appearance-select'
+                name='visualizer-design'
                 aria-label='Audio visualizer design'
                 value={visualizerStyle}
                 disabled={!showVisualizer}
@@ -1228,73 +1253,27 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
             </a>
           </div>
           </SettingsCategory>
-          <SettingsCategory title='Updates'>
-          <section className='about-updates' aria-label='Application updates'>
-            <div className='about-update-copy'>
-              <strong>App updates</strong>
-              <span>
-                {updateState === 'checking'
-                  ? 'Checking GitHub for a newer version…'
-                  : updateState === 'current'
-                    ? 'You’re using the latest available version.'
-                    : updateState === 'available' && availableUpdate
-                      ? `Version ${availableUpdate.version} is available.`
-                      : updateState === 'error'
-                        ? 'Could not check for updates. Check your connection and try again.'
-                        : 'Check GitHub for the latest Luna release.'}
-              </span>
-            </div>
-            {updateState === 'available' && availableUpdate ? (
-              <a
-                className='about-update-button'
-                href={availableUpdate.downloadUrl}
-                target='_blank'
-                rel='noopener noreferrer'
-              >
-                Download update
-              </a>
-            ) : (
-              <button
-                type='button'
-                className='about-update-button'
-                onClick={() => void handleCheckForUpdates()}
-                disabled={updateState === 'checking'}
-              >
-                {updateState === 'checking' ? 'Checking…' : 'Check for updates'}
-              </button>
-            )}
-          </section>
-          </SettingsCategory>
-          <SettingsCategory title='Developer information'>
-          <section className={`about-developer${showDeveloperInfo ? ' is-expanded' : ''}`}>
-            <button
-              type='button'
-              className='about-developer-toggle'
-              aria-expanded={showDeveloperInfo}
-              onClick={() => setShowDeveloperInfo((expanded) => !expanded)}
-            >
-              <span className='about-developer-identity'>
-                {developerAvatar ? (
-                  <img src={developerAvatar} alt='' />
-                ) : (
-                  <span className='material-symbols-outlined' aria-hidden='true'>
-                    account_circle
-                  </span>
-                )}
-                <span className='about-developer-name'>
-                  {showDeveloperInfo ? DEVELOPER_NAME : 'Developer information'}
+          <section className='about-developer' aria-label='Developer information'>
+            <div className='about-developer-profile'>
+              {developerAvatar ? (
+                <img className='about-developer-avatar' src={developerAvatar} alt='' />
+              ) : (
+                <span
+                  className='material-symbols-outlined about-developer-avatar-fallback'
+                  aria-hidden='true'
+                >
+                  account_circle
                 </span>
-              </span>
-              <span className='material-symbols-outlined' aria-hidden='true'>
-                {showDeveloperInfo ? 'expand_less' : 'expand_more'}
-              </span>
-            </button>
-            <div className='about-developer-details' aria-hidden={!showDeveloperInfo}>
+              )}
+            </div>
+            <h3 className='about-developer-name'>{DEVELOPER_NAME}</h3>
+            <div className='about-developer-links'>
               <a
                 href={DEVELOPER_GITHUB}
                 target='_blank'
                 rel='noopener noreferrer'
-                tabIndex={showDeveloperInfo ? 0 : -1}
+                aria-label='GitHub profile'
+                title='GitHub profile'
               >
                 <svg className='developer-brand-icon' viewBox='0 0 24 24' aria-hidden='true'>
                   <path
@@ -1302,13 +1281,13 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
                     d='M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.14.68-3.8-1.33-3.8-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.5-.28-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.8 10.8 0 0 1 5.64 0c2.15-1.45 3.1-1.15 3.1-1.15.61 1.55.23 2.7.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.63 5.27-5.14 5.55.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z'
                   />
                 </svg>
-                GitHub profile
               </a>
               <a
                 href={DEVELOPER_LINKEDIN}
                 target='_blank'
                 rel='noopener noreferrer'
-                tabIndex={showDeveloperInfo ? 0 : -1}
+                aria-label='LinkedIn profile'
+                title='LinkedIn profile'
               >
                 <svg className='developer-brand-icon' viewBox='0 0 24 24' aria-hidden='true'>
                   <path
@@ -1316,16 +1295,54 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
                     d='M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.45H4.96V9.02h2.97v9.43ZM6.45 7.73a1.72 1.72 0 1 1 .02-3.44 1.72 1.72 0 0 1-.02 3.44Zm12 10.72h-2.96v-4.59c0-1.09-.02-2.49-1.52-2.49-1.53 0-1.76 1.19-1.76 2.41v4.67H9.25V9.02h2.84v1.29h.04c.4-.74 1.36-1.52 2.8-1.52 3 0 3.55 1.97 3.55 4.53v5.13Z'
                   />
                 </svg>
-                LinkedIn
               </a>
-              <a href={`mailto:${DEVELOPER_EMAIL}`} tabIndex={showDeveloperInfo ? 0 : -1}>
+              <a
+                href={`mailto:${DEVELOPER_EMAIL}`}
+                aria-label={`Email ${DEVELOPER_EMAIL}`}
+                title={DEVELOPER_EMAIL}
+              >
                 <span className='material-symbols-outlined' aria-hidden='true'>
                   mail
                 </span>
-                {DEVELOPER_EMAIL}
               </a>
             </div>
           </section>
+          <SettingsCategory title='Updates'>
+            <section className='about-updates' aria-label='Application updates'>
+              <div className='about-update-copy'>
+                <strong>App updates</strong>
+                <span>
+                  {updateState === 'checking'
+                    ? 'Checking GitHub for a newer version…'
+                    : updateState === 'current'
+                      ? 'You’re using the latest available version.'
+                      : updateState === 'available' && availableUpdate
+                        ? `Version ${availableUpdate.version} is available.`
+                        : updateState === 'error'
+                          ? 'Could not check for updates. Check your connection and try again.'
+                          : 'Check GitHub for the latest Luna release.'}
+                </span>
+              </div>
+              {updateState === 'available' && availableUpdate ? (
+                <a
+                  className='about-update-button'
+                  href={availableUpdate.downloadUrl}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                >
+                  Download update
+                </a>
+              ) : (
+                <button
+                  type='button'
+                  className='about-update-button'
+                  onClick={() => void handleCheckForUpdates()}
+                  disabled={updateState === 'checking'}
+                >
+                  {updateState === 'checking' ? 'Checking…' : 'Check for updates'}
+                </button>
+              )}
+            </section>
           </SettingsCategory>
         </div>
       ),

@@ -72,7 +72,7 @@ import {
 } from './services/recentMedia';
 import { getLibraryItemPath } from './utils/libraryNavigation';
 import { getDominantImageColor } from './utils/imageColors';
-import { splitArtistCredits } from './utils/artistCredits';
+import { getAlbumArtistName, getArtistGroupNames } from './utils/artistCredits';
 import { createMusicMix } from './utils/musicMix';
 import {
   BROWSER_MUSIC_METADATA_VERSION,
@@ -1549,9 +1549,7 @@ const App = () => {
               .catch((error: unknown) => {
                 console.error('Could not refresh metadata for the saved browser library:', error);
                 if (active) {
-                  setLibraryError(
-                    'Luna could not refresh metadata for the saved browser library.'
-                  );
+                  setLibraryError('Luna could not refresh metadata for the saved browser library.');
                 }
               });
           }
@@ -1776,7 +1774,10 @@ const App = () => {
             remainingFiles
           );
         } catch (error: unknown) {
-          console.error('Could not persist the browser preview library after removing a folder:', error);
+          console.error(
+            'Could not persist the browser preview library after removing a folder:',
+            error
+          );
           setLibraryError(
             'The folder was removed for this session, but Luna could not save the updated library.'
           );
@@ -3265,16 +3266,32 @@ const App = () => {
     [handleAddTracksToPlaylist, persistPlaylists, playlists]
   );
   const handleShowAlbum = (
-    track: { id: string; name: string; artist: string; album: string; path?: string } | null
+    track: {
+      id: string;
+      name: string;
+      artist: string;
+      album: string;
+      albumArtist?: string;
+      path?: string;
+    } | null
   ) => {
     if (!track) return;
-    navigate(getLibraryItemPath('album', track.album, track.artist));
+    navigate(
+      getLibraryItemPath('album', track.album, getAlbumArtistName(track.artist, track.albumArtist))
+    );
   };
   const handleShowArtist = (
-    track: { id: string; name: string; artist: string; album: string; path?: string } | null
+    track: {
+      id: string;
+      name: string;
+      artist: string;
+      album: string;
+      albumArtist?: string;
+      path?: string;
+    } | null
   ) => {
     if (!track) return;
-    const artist = splitArtistCredits(track.artist)[0];
+    const artist = getArtistGroupNames(track.artist, track.albumArtist)[0];
     if (artist) navigate(getLibraryItemPath('artist', artist));
   };
   const handleToggleLove = (
@@ -3940,6 +3957,7 @@ const App = () => {
                         <Genres
                           tracks={displayedLibraryTracks}
                           onPlayTrack={playTrack}
+                          onShufflePlay={shufflePlayTracks}
                           onQueueTracks={handleQueueTracks}
                         />
                       }
@@ -3963,6 +3981,7 @@ const App = () => {
                         <Composer
                           tracks={displayedLibraryTracks}
                           onPlayTrack={playTrack}
+                          onShufflePlay={shufflePlayTracks}
                           onQueueTracks={handleQueueTracks}
                         />
                       }
@@ -4265,6 +4284,7 @@ const App = () => {
         <input
           ref={previewFolderInputRef}
           type='file'
+          name='preview-music-files'
           accept='.mp3,.m4a,.wav,.flac,.ogg,.oga,.aac,.mp4,.m4b,.m4p,.mpg,.mp2,.mpe,.mpeg,.wma,.wmv,.asf,.aif,.aiff,.aifc'
           multiple
           aria-label='Select a local music folder'

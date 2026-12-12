@@ -2,6 +2,7 @@ import { memo, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { Track } from '../services/MusicLibrary';
 import QueueContextMenu from '../components/QueueContextMenu';
+import ShufflePlayButton from '../components/ShufflePlayButton';
 import { getLibraryItemHash, getLibraryItemPath, useScrollToLibraryItem } from '../utils/libraryNavigation';
 import { sortCollectionTracks } from '../utils/sortCollectionTracks';
 import './Genres.css';
@@ -9,10 +10,11 @@ import './Genres.css';
 interface GenresPageProps {
   tracks: Track[];
   onPlayTrack: (track: Track, queueTracks?: Track[]) => void;
+  onShufflePlay: (tracks: Track[]) => void;
   onQueueTracks: (tracks: Track[], playNext: boolean) => void;
 }
 
-const GenresPage = ({ tracks, onPlayTrack, onQueueTracks }: GenresPageProps) => {
+const GenresPage = ({ tracks, onPlayTrack, onShufflePlay, onQueueTracks }: GenresPageProps) => {
   const navigate = useNavigate();
   useScrollToLibraryItem();
   const genres = useMemo(() => {
@@ -36,9 +38,12 @@ const GenresPage = ({ tracks, onPlayTrack, onQueueTracks }: GenresPageProps) => 
 
   return (
     <div className='genres-page'>
-      <header className='page-header'>
-        <h1>Genres</h1>
-        <p className='genre-count'>{genres.length} genres</p>
+      <header className='page-header genres-list-header'>
+        <div>
+          <h1>Genres</h1>
+          <p className='genre-count'>{genres.length} genres</p>
+        </div>
+        <ShufflePlayButton disabled={tracks.length === 0} onClick={() => onShufflePlay(tracks)} />
       </header>
       {genres.length === 0 ? (
         <p className='library-message'>Genres from your indexed music will appear here when available in track metadata.</p>

@@ -193,19 +193,17 @@ html[data-window-material='frosty'] .app {
 }
 
 html[data-collection-artwork-theme='true'] .app {
-  background-color: color-mix(
-    in srgb,
-    rgb(var(--collection-artwork-color, 19, 23, 31)) 100%,
-    transparent
-  );
+  background-color: transparent;
+}
+
+html[data-collection-artwork-theme='true'] #root {
+  isolation: isolate;
 }
 
 html[data-window-material='mica'] .sidebar,
-html[data-window-material='mica'] .top-navbar,
 html[data-window-material='mica'] .main-content,
 html[data-window-material='mica'] .page-content,
-html[data-window-material='mica'] .settings-page,
-html[data-window-material='mica'] .play-bar {
+html[data-window-material='mica'] .settings-page {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -591,7 +589,7 @@ html[data-android-app='true'] .page-transition {
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 
@@ -751,10 +749,7 @@ html[data-android-app='true'] .page-content.settings-route-content {
     background-color 150ms ease,
     border-color 150ms ease,
     transform 150ms ease;
-    font-size: 15px;
-        position: absolute;
-    top: 30px;
-    right: 20px;
+  font-size: 15px;
 }
 
 .shuffle-play-button:hover:not(:disabled) {
@@ -772,12 +767,7 @@ html[data-android-app='true'] .page-content.settings-route-content {
   font-size: 1.2rem;
 }
 
-html[data-android-app='true'] .tracks-page .shuffle-play-button,
-html[data-android-app='true'] .albums-page .shuffle-play-button,
-html[data-android-app='true'] .artists-page .shuffle-play-button {
-  position: static;
-  top: auto;
-  right: auto;
+html[data-android-app='true'] .shuffle-play-button {
   min-height: 30px;
   flex: 0 0 auto;
   gap: 5px;
@@ -786,10 +776,32 @@ html[data-android-app='true'] .artists-page .shuffle-play-button {
   font-size: 0.74rem;
 }
 
-html[data-android-app='true'] .tracks-page .shuffle-play-button .material-symbols-outlined,
-html[data-android-app='true'] .albums-page .shuffle-play-button .material-symbols-outlined,
-html[data-android-app='true'] .artists-page .shuffle-play-button .material-symbols-outlined {
+html[data-android-app='true'] .tracks-page .shuffle-play-button-anchor,
+html[data-android-app='true'] .albums-page .shuffle-play-button-anchor,
+html[data-android-app='true'] .artists-page .shuffle-play-button-anchor,
+html[data-android-app='true'] .composer-page .shuffle-play-button-anchor,
+html[data-android-app='true'] .genres-page .shuffle-play-button-anchor {
+  position: static;
+  top: auto;
+  right: auto;
+}
+
+html[data-android-app='true'] .shuffle-play-button .material-symbols-outlined {
   font-size: 1rem;
+}
+
+@media (max-width: 380px) {
+  html[data-android-app='true'] .shuffle-play-button--narrow-header {
+    gap: 4px;
+    padding: 0 6px;
+    font-size: 0.68rem;
+  }
+
+  html[data-android-app='true']
+    .shuffle-play-button--narrow-header
+    .material-symbols-outlined {
+    font-size: 0.9rem;
+  }
 }
 
 html[data-android-app='true'] .albums-page .sort-selector,
@@ -826,8 +838,8 @@ html[data-android-app='true'] .artists-page .sort-direction:hover {
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
+    transform: none;
+    filter: none;
   }
 }
 
@@ -1242,7 +1254,7 @@ html[data-android-app='true'] .page-content[data-swipe-direction='prev'] .page-t
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: none;
   }
 }
 
@@ -1253,7 +1265,7 @@ html[data-android-app='true'] .page-content[data-swipe-direction='prev'] .page-t
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: none;
   }
 }
 
@@ -1486,7 +1498,7 @@ html[data-android-app='true'] .app.android-dock-menu-open .page-content {
 @media (orientation: landscape), (min-width: 600px) {
   html[data-android-app='true']
     .top-navbar.android-top-navbar.android-navigation-visible {
-        top: calc(var(--anp-safe-top, env(safe-area-inset-top, 0px)) + 34px);
+        top: var(--anp-safe-top, env(safe-area-inset-top, 0px));
         height: 52px;
         flex-basis: 52px;
         background: transparent;
@@ -1497,8 +1509,19 @@ html[data-android-app='true'] .app.android-dock-menu-open .page-content {
   }
 
   html[data-android-app='true']
+    .top-navbar.android-top-navbar.android-navigation-visible.has-library-search {
+    height: 102px;
+    flex-basis: 102px;
+  }
+
+  html[data-android-app='true']
     .android-top-navbar.android-navigation-visible::before {
     display: none;
+  }
+
+  html[data-android-app='true']
+    .android-top-navbar.android-navigation-visible.has-library-search::before {
+    display: block;
   }
 
   html[data-android-app='true']
@@ -1525,7 +1548,8 @@ html[data-android-app='true'] .app.android-dock-menu-open .page-content {
   }
 
   html[data-android-app='true'] .android-library-search {
-    display: none;
+    top: 60px;
+    display: flex;
   }
 
   html[data-android-app='true'] .page-content {
@@ -1536,18 +1560,127 @@ html[data-android-app='true'] .app.android-dock-menu-open .page-content {
     .main-area:has(
       .android-top-navbar.android-navigation-visible:not(.has-library-search)
     )
-    .page-content,
-  html[data-android-app='true']
-    .main-area:has(
-      .android-top-navbar.android-navigation-visible.has-library-search
-    )
     .page-content {
-    padding-top: calc(var(--anp-safe-top, env(safe-area-inset-top, 0px)) + 116px);
+    padding-top: calc(var(--anp-safe-top, env(safe-area-inset-top, 0px)) + 62px);
+  }
+
+  html[data-android-app='true']
+    .main-area:has(.android-top-navbar.android-navigation-visible.has-library-search)
+    .page-content {
+    padding-top: calc(var(--anp-safe-top, env(safe-area-inset-top, 0px)) + 112px);
   }
 }
 
 @media (orientation: portrait) {
   html[data-android-app='true'] .page-content {
     padding-bottom: calc(150px + var(--anp-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  }
+}
+
+@media (orientation: portrait) and (max-width: 599px) {
+  html[data-android-app='true']
+    .app:not(.android-dock-compact):not(.android-dock-menu-open)
+    .play-bar.android-playbar.android-playbar-floating.collapsed:not(.dragging) {
+    bottom: calc(55px + var(--anp-safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
+  }
+
+  html[data-android-app='true'] .app {
+    --android-content-bottom-inset: 53px;
+  }
+
+  html[data-android-app='true']
+    .app:has(.play-bar.android-playbar.collapsed:not(.android-no-track):not(.dragging)) {
+    --android-content-bottom-inset: 101px;
+  }
+
+  html[data-android-app='true']
+    .app:has(
+      .play-bar.android-playbar-floating.collapsed:not(.android-no-track):not(.dragging)
+    ) {
+    --android-content-bottom-inset: 110px;
+  }
+
+  html[data-android-app='true']
+    .app:has(.play-bar.android-playbar-dock.collapsed:not(.android-no-track):not(.dragging)),
+  html[data-android-app='true']
+    .app:has(.play-bar.android-playbar-flock.collapsed:not(.android-no-track):not(.dragging)) {
+    --android-content-bottom-inset: 98px;
+  }
+
+  html[data-android-app='true'] .app.android-dock-compact {
+    --android-content-bottom-inset: 91px;
+  }
+
+  html[data-android-app='true']
+    .app.android-dock-compact:has(
+      .play-bar.android-playbar.collapsed:not(.android-no-track):not(.dragging)
+    ) {
+    --android-content-bottom-inset: 100px;
+  }
+
+  html[data-android-app='true'] .app.android-dock-menu-open {
+    --android-content-bottom-inset: 179px;
+  }
+
+  html[data-android-app='true'] .app .page-content,
+  html[data-android-app='true'] .app.android-dock-compact .page-content {
+    padding-bottom: calc(
+      var(--android-content-bottom-inset) + var(--anp-safe-bottom, env(safe-area-inset-bottom, 0px))
+    );
+  }
+}
+
+@media (orientation: landscape), (min-width: 600px) {
+  html[data-android-app='true'] .app {
+    --android-content-bottom-inset: 66px;
+  }
+
+  html[data-android-app='true']
+    .app:has(.play-bar.android-playbar.collapsed:not(.android-no-track):not(.dragging)) {
+    --android-content-bottom-inset: 108px;
+  }
+
+  html[data-android-app='true']
+    .app:has(.play-bar.android-playbar-floating.collapsed:not(.android-no-track):not(.dragging)) {
+    --android-content-bottom-inset: 119px;
+  }
+
+  html[data-android-app='true'] .app.android-dock-compact {
+    --android-content-bottom-inset: 66px;
+  }
+
+  html[data-android-app='true']
+    .app.android-dock-compact:has(
+      .play-bar.android-playbar.collapsed:not(.android-no-track):not(.dragging)
+    ) {
+    --android-content-bottom-inset: 108px;
+  }
+
+  html[data-android-app='true']
+    .app.android-dock-compact:has(
+      .play-bar.android-playbar-floating.collapsed:not(.android-no-track):not(.dragging)
+    ) {
+    --android-content-bottom-inset: 119px;
+  }
+
+  html[data-android-app='true']
+    .app.android-dock-menu-open:has(
+      .play-bar.android-playbar.collapsed:not(.android-no-track):not(.dragging)
+    ) {
+    --android-content-bottom-inset: 108px;
+  }
+
+  html[data-android-app='true']
+    .app.android-dock-menu-open:has(
+      .play-bar.android-playbar-floating.collapsed:not(.android-no-track):not(.dragging)
+    ) {
+    --android-content-bottom-inset: 119px;
+  }
+
+  html[data-android-app='true'] .app .page-content,
+  html[data-android-app='true'] .app.android-dock-compact .page-content {
+    padding-bottom: calc(
+      var(--android-content-bottom-inset) + var(--anp-safe-bottom, env(safe-area-inset-bottom, 0px))
+    );
   }
 }

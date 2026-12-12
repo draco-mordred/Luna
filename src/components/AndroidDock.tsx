@@ -52,6 +52,7 @@ const AndroidDock = ({
   const [isWideDockLayout, setIsWideDockLayout] = useState(
     () => window.matchMedia(WIDE_DOCK_QUERY).matches
   );
+  const isLibraryListPage = ['/tracks', '/albums', '/artists'].includes(currentPath);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const dockRef = useRef<HTMLElement>(null);
@@ -354,10 +355,10 @@ const AndroidDock = ({
         type='button'
         className={`android-dock-search${currentPath === '/search' ? ' active' : ''}${searchOpen ? ' is-open' : ''}`}
         aria-label='Search'
-        aria-expanded={isWideDockLayout ? searchOpen : undefined}
+        aria-expanded={isWideDockLayout && !isLibraryListPage ? searchOpen : undefined}
         aria-current={!isWideDockLayout && currentPath === '/search' ? 'page' : undefined}
         onClick={() => {
-          if (isWideDockLayout) {
+          if (isWideDockLayout && !isLibraryListPage) {
             setSearchOpen((open) => !open);
             setCollapseMenuOpen(false);
           } else {
@@ -385,6 +386,7 @@ const AndroidDock = ({
             <input
               ref={searchInputRef}
               type='search'
+              name='android-dock-library-search'
               value={searchQuery}
               placeholder='Search your library'
               aria-label='Search songs, albums, artists, and composers'

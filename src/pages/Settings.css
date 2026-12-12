@@ -19,17 +19,82 @@ html[data-android-app='true'] .settings-page {
   flex: 0 0 133.333333%;
   transform: scale(0.75);
   transform-origin: top left;
+  font-size: 1.333333rem;
 }
 
-html[data-android-app='true'] .settings-tabs-container {
-  transform: scale(0.75);
-  transform-origin: top left;
+html[data-android-app='true'] .settings-category-toggle {
+  font-size: 1.333333rem;
 }
 
-html[data-android-app='true']
-  .android-top-navbar.android-navigation-visible
-  .tabs-container.settings-tabs-container {
-  transform: scale(0.75);
+html[data-android-app='true'] .settings-category-toggle > .material-symbols-outlined {
+  font-size: 2rem;
+}
+
+html[data-android-app='true'] .setting-info h3 {
+  font-size: 1.146667rem;
+}
+
+html[data-android-app='true'] .setting-info p,
+html[data-android-app='true'] .music-folder-path,
+html[data-android-app='true'] .theme-option span:last-child,
+html[data-android-app='true'] .range-slider span {
+  font-size: 0.973333rem;
+}
+
+html[data-android-app='true'] .manage-button {
+  font-size: 1.093333rem;
+}
+
+html[data-android-app='true'] .about-heading h2 {
+  font-size: 2.266667rem;
+}
+
+html[data-android-app='true'] .about-eyebrow,
+html[data-android-app='true'] .about-heading .version,
+html[data-android-app='true'] .about-release-notes-button,
+html[data-android-app='true'] .about-update-copy span {
+  font-size: 0.973333rem;
+}
+
+html[data-android-app='true'] .about-release-notes-button span + span {
+  font-size: 0.88rem;
+}
+
+html[data-android-app='true'] .about-description,
+html[data-android-app='true'] .about-highlight div span,
+html[data-android-app='true'] .about-meta {
+  font-size: 0.973333rem;
+}
+
+html[data-android-app='true'] .about-highlight strong,
+html[data-android-app='true'] .about-update-copy strong {
+  font-size: 1.146667rem;
+}
+
+html[data-android-app='true'] .about-links a,
+html[data-android-app='true'] .about-update-button {
+  font-size: 1.093333rem;
+}
+
+html[data-android-app='true'] .about-highlight > .material-symbols-outlined {
+  font-size: 2rem;
+}
+
+html[data-android-app='true'] .about-links .material-symbols-outlined {
+  font-size: 2rem;
+}
+
+html[data-android-app='true'] .about-developer-name {
+  font-size: 1.333333rem;
+}
+
+html[data-android-app='true'] .about-developer-links a .material-symbols-outlined {
+  font-size: 2rem;
+}
+
+html[data-android-app='true'] .about-developer-links .developer-brand-icon {
+  width: 28px;
+  height: 28px;
 }
 
 .settings-container {
@@ -439,14 +504,21 @@ html[data-android-app='true']
 
 .about-hero {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 22px;
+  gap: 16px;
   padding: 28px;
   border: 1px solid var(--border);
   border-radius: 18px;
   background:
     radial-gradient(ellipse at 5% 5%, color-mix(in srgb, var(--system-accent) 17%, transparent), transparent 60%),
     var(--bg-secondary);
+  text-align: center;
+}
+
+.about-heading {
+  display: grid;
+  justify-items: center;
 }
 
 .about-logo {
@@ -495,13 +567,14 @@ html[data-android-app='true']
 .about-version-row {
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 8px;
 }
 
 .about-release-notes-button {
   display: grid;
-  justify-items: start;
+  justify-items: center;
   gap: 3px;
   padding: 5px 10px;
   border: 1px solid var(--border);
@@ -533,10 +606,11 @@ html[data-android-app='true']
 
 .about-description {
   max-width: 620px;
-  margin: 22px 4px 20px;
+  margin: 22px auto 20px;
   color: var(--text-secondary);
   font-size: 0.96rem;
   line-height: 1.7;
+  text-align: center;
 }
 
 .about-highlights {
@@ -546,12 +620,14 @@ html[data-android-app='true']
 
 .about-highlight {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
+  align-items: center;
   gap: 14px;
   padding: 15px 16px;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--bg-secondary);
+  text-align: center;
 }
 
 .about-highlight > .material-symbols-outlined {
@@ -561,6 +637,7 @@ html[data-android-app='true']
 
 .about-highlight div {
   display: grid;
+  justify-items: center;
   gap: 4px;
 }
 
@@ -575,14 +652,15 @@ html[data-android-app='true']
 }
 
 .about-meta {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
   margin: 16px 0 0;
   padding: 14px 4px;
   border-bottom: 1px solid var(--border);
   color: var(--text-secondary);
   font-size: 0.84rem;
+  text-align: center;
 }
 
 .about-meta strong {
@@ -592,6 +670,7 @@ html[data-android-app='true']
 
 .about-links {
   display: flex;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 20px;
@@ -643,8 +722,7 @@ html[data-android-app='true']
   min-width: 0;
 }
 
-.about-update-copy strong,
-.about-developer-details > strong {
+.about-update-copy strong {
   color: var(--text-primary);
   font-size: 0.9rem;
 }
@@ -676,165 +754,94 @@ html[data-android-app='true']
 
 .about-developer {
   position: relative;
-  min-height: 58px;
-  padding: 0;
-  overflow: hidden;
-  transition:
-    min-height 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 240ms ease;
-}
-
-.about-developer-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  min-height: 56px;
-  padding: 12px 16px;
-  border: 0;
-  background: transparent;
-  color: var(--text-primary);
-  font: inherit;
-  cursor: pointer;
-  text-align: left;
-  transition:
-    width 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    min-height 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    padding 420ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.about-developer-identity {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.88rem;
-  font-weight: 600;
-  transition:
-    align-items 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    flex-direction 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    gap 420ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.about-developer-name {
-  transition:
-    font-size 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    color 240ms ease;
-}
-
-.about-developer-identity img,
-.about-developer-identity > .material-symbols-outlined {
   display: grid;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  border-radius: 50%;
-  color: var(--system-accent);
-  object-fit: cover;
-  font-size: 2rem;
-  flex: 0 0 32px;
-  transition:
-    width 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    height 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    flex-basis 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    font-size 420ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.about-developer-toggle > .material-symbols-outlined {
-  color: var(--text-secondary);
-  transition: opacity 180ms ease;
-}
-
-.about-developer-details {
-  position: absolute;
-  top: 50%;
-  right: 18px;
-  left: 164px;
-  display: grid;
-  gap: 10px;
-  padding: 12px 0;
-  opacity: 0;
-  visibility: hidden;
-  transform: translate(10px, -46%);
-  transition:
-    opacity 240ms ease,
-    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s linear 420ms;
-}
-
-.about-developer.is-expanded {
-  min-height: 148px;
-  background:
-    radial-gradient(ellipse at 12% 50%, color-mix(in srgb, var(--system-accent) 15%, transparent), transparent 62%),
-    var(--bg-secondary);
-}
-
-.about-developer.is-expanded .about-developer-toggle {
-  justify-content: flex-start;
-  width: 148px;
-  min-height: 146px;
-  padding: 12px;
-}
-
-.about-developer.is-expanded .about-developer-identity {
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
+  justify-items: center;
+  gap: 12px;
+  margin-top: 46px;
+  padding: 52px 24px 24px;
+  overflow: visible;
   text-align: center;
 }
 
-.about-developer.is-expanded .about-developer-name {
+.about-developer-profile {
+  position: absolute;
+  top: -46px;
+  left: 50%;
+  display: grid;
+  width: 92px;
+  height: 92px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--bg-primary);
+  transform: translateX(-50%);
+}
+
+.about-developer-avatar,
+.about-developer-avatar-fallback {
+  display: grid;
+  width: 84px;
+  height: 84px;
+  place-items: center;
+  border: 2px solid var(--system-accent);
+  border-radius: 50%;
+  color: var(--system-accent);
+  object-fit: cover;
+}
+
+.about-developer-avatar-fallback {
+  font-size: 4rem;
+}
+
+.about-developer-name {
+  margin: 0;
+  color: var(--text-primary);
   font-size: 1rem;
-  line-height: 1.2;
+  font-weight: 600;
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
-.about-developer.is-expanded .about-developer-identity img,
-.about-developer.is-expanded .about-developer-identity > .material-symbols-outlined {
-  width: 84px;
-  height: 84px;
-  flex-basis: 84px;
-  font-size: 5rem;
-}
-
-.about-developer.is-expanded .about-developer-toggle > .material-symbols-outlined {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  opacity: 0.6;
-}
-
-.about-developer.is-expanded .about-developer-details {
-  opacity: 1;
-  visibility: visible;
-  transform: translate(0, -50%);
-  transition:
-    opacity 300ms ease 80ms,
-    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 0s;
-}
-
-.about-developer-details a {
+.about-developer-links {
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: var(--text-secondary);
-  font-size: 0.82rem;
-  text-decoration: none;
+  justify-content: center;
+  gap: 12px;
 }
 
-.about-developer-details a:hover {
+.about-developer-links a {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.about-developer-links a:hover {
+  border-color: color-mix(in srgb, var(--system-accent) 55%, var(--border));
+  background: var(--surface-strong);
   color: var(--system-accent);
 }
 
-.about-developer-details a .material-symbols-outlined,
-.about-developer-details a .developer-brand-icon {
-  width: 18px;
-  height: 18px;
-  flex: 0 0 18px;
+.about-developer-links a:focus-visible {
+  outline: 2px solid var(--system-accent);
+  outline-offset: 3px;
 }
 
-.about-developer-details a .material-symbols-outlined {
-  font-size: 1.05rem;
+.about-developer-links .developer-brand-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.about-developer-links .material-symbols-outlined {
+  font-size: 1.3rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -843,18 +850,6 @@ html[data-android-app='true']
   .settings-category-panel,
   .settings-category-content {
     transition-duration: 0.01ms;
-  }
-
-  .about-developer,
-  .about-developer-toggle,
-  .about-developer-identity,
-  .about-developer-name,
-  .about-developer-identity img,
-  .about-developer-identity > .material-symbols-outlined,
-  .about-developer-toggle > .material-symbols-outlined,
-  .about-developer-details {
-    transition-duration: 0.01ms;
-    transition-delay: 0s;
   }
 }
 

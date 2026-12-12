@@ -1,14 +1,16 @@
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { Playlist, Track } from '../services/MusicLibrary';
 import TrackQueueContextMenu from '../components/TrackQueueContextMenu';
+import ShufflePlayButton from '../components/ShufflePlayButton';
 import AlphaNumericIndex, {
   buildAlphaNumericIndex,
+  getAdaptiveIndexRailLayout,
   getAlphaNumericLabel,
   type AlphaNumericIndexEntry,
 } from '../components/AlphaNumericIndex';
-import { splitArtistCredits } from '../utils/artistCredits';
+import { getAlbumArtistName, getArtistGroupNames } from '../utils/artistCredits';
 import { getLibraryItemHash } from '../utils/libraryNavigation';
 import { compareAlphaNumericFirst, sortByTrackTitle } from '../utils/alphaNumericSort';
 import { useAndroidAlbumArtwork } from '../hooks/useAndroidAlbumArtwork';
@@ -41,6 +43,7 @@ const TrackRow = memo(
   ({ track, index, isPlaying, isSearchTarget, onPlayTrack, queueTracks, style }: TrackRowProps) => {
     const navigate = useNavigate();
     const { elementRef, imageUrl } = useAndroidAlbumArtwork(track);
+    const primaryArtist = getArtistGroupNames(track.artist, track.albumArtist)[0] ?? track.artist;
     return (
       <div
         data-track-id={track.id}
@@ -54,7 +57,7 @@ const TrackRow = memo(
         <div className='track-title-cell'>
           <div ref={elementRef} className='track-art-thumb'>
             {imageUrl ? (
-              <img src={imageUrl} alt='' loading='lazy' decoding='async' />
+              <img src={imageUrl} alt='' loading='lazy' decoding='async' width={38} height={38} />
             ) : (
               <span className='material-symbols-outlined' aria-hidden='true'>
                 music_note
@@ -81,33 +84,29 @@ const TrackRow = memo(
           </button>
         </div>
         <div className='track-artist' title={track.artist}>
-          {splitArtistCredits(track.artist).map((artist, artistIndex) => (
-            <span
-              className='track-artist-credit'
-              key={`${artist.toLocaleLowerCase()}-${artistIndex}`}
+          <span className='track-artist-credit'>
+            <button
+              className='track-library-link'
+              type='button'
+              title={`View artist ${primaryArtist}`}
+              onClick={() => navigate(`/artists${getLibraryItemHash('artist', primaryArtist)}`)}
             >
-              {artistIndex > 0 && (
-                <span className='track-artist-separator' aria-hidden='true'>
-                  ,{' '}
-                </span>
-              )}
-              <button
-                className='track-library-link'
-                type='button'
-                title={`View artist ${artist}`}
-                onClick={() => navigate(`/artists${getLibraryItemHash('artist', artist)}`)}
-              >
-                {artist}
-              </button>
-            </span>
-          ))}
+              {track.artist}
+            </button>
+          </span>
         </div>
         <button
           className='track-album track-library-link'
           type='button'
           title={`View album ${track.album}`}
           onClick={() =>
-            navigate(`/albums${getLibraryItemHash('album', track.album, track.artist)}`)
+            navigate(
+              `/albums${getLibraryItemHash(
+                'album',
+                track.album,
+                getAlbumArtistName(track.artist, track.albumArtist)
+              )}`
+            )
           }
         >
           {track.album}
@@ -163,17 +162,23 @@ const VirtualizedTrackRows = memo(
         animationFrame = window.requestAnimationFrame(() => {
           const list = document.getElementById('virtualized-track-list');
           if (!list) return;
+          const scrollContainerRect = scrollContainer.getBoundingClientRect();
+          const listRect = list.getBoundingClientRect();
           const listTop =
             scrollContainer.scrollTop +
-            list.getBoundingClientRect().top -
-            scrollContainer.getBoundingClientRect().top;
-          const navbarHeight =
-            document.querySelector<HTMLElement>('.top-navbar')?.getBoundingClientRect().height ?? 0;
+            listRect.top -
+            scrollContainerRect.top -
+            scrollContainer.clientTop;
+          const scrollportTop = scrollContainerRect.top + scrollContainer.clientTop;
+          const navbarBottom =
+            document.querySelector<HTMLElement>('.top-navbar')?.getBoundingClientRect().bottom ??
+            scrollportTop;
+          const visibleTop = Math.max(0, navbarBottom - scrollportTop);
           const firstVisibleIndex = Math.max(
             0,
             Math.min(
               tracks.length - 1,
-              Math.floor((scrollContainer.scrollTop + navbarHeight - listTop) / TRACK_ROW_HEIGHT)
+              Math.floor((scrollContainer.scrollTop + visibleTop - listTop) / TRACK_ROW_HEIGHT)
             )
           );
           const visibleCount = Math.ceil(scrollContainer.clientHeight / TRACK_ROW_HEIGHT);
@@ -203,7 +208,7 @@ const VirtualizedTrackRows = memo(
       <div
         id='virtualized-track-list'
         className='track-list track-list-virtualized'
-        style={{ height: tracks.length * TRACK_ROW_HEIGHT }}
+        style={{ height: Math.max(0, tracks.length * TRACK_ROW_HEIGHT - 4) }}
       >
         {tracks.slice(visibleRange.start, visibleRange.end).map((track, offset) => {
           const index = visibleRange.start + offset;
@@ -296,6 +301,103 @@ const TracksPage = ({
     () => new Map(sortedTracks.map((track, index) => [track.id, index])),
     [sortedTracks]
   );
+  const [trackIndexRailLayout, setTrackIndexRailLayout] = useState({ height: 0, top: 0 });
+
+  useLayoutEffect(() => {
+    let animationFrame = 0;
+    const measureRail = () => {
+      const list = document.getElementById('virtualized-track-list');
+      if (!list) return;
+
+      const scrollContainer = document.querySelector<HTMLElement>('.page-content');
+      const topNavbar = document.querySelector<HTMLElement>('.top-navbar');
+      const scrollContainerRect = scrollContainer?.getBoundingClientRect();
+      const scrollContainerPaddingTop = scrollContainer
+        ? Number.parseFloat(window.getComputedStyle(scrollContainer).paddingTop) || 0
+        : 0;
+      const contentTop =
+        (scrollContainerRect?.top ?? 0) +
+        (scrollContainer?.clientTop ?? 0) +
+        scrollContainerPaddingTop;
+      const viewportTop = Math.max(topNavbar?.getBoundingClientRect().bottom ?? 0, contentTop);
+      const viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+      const overlayTops = ['.play-bar', '.android-dock'].flatMap((selector) => {
+        const overlay = document.querySelector<HTMLElement>(selector);
+        if (!overlay) return [];
+        const styles = window.getComputedStyle(overlay);
+        const { height, top } = overlay.getBoundingClientRect();
+        return styles.display === 'none' || styles.visibility === 'hidden' || height <= 0
+          ? []
+          : [top];
+      });
+      const viewportBottom = Math.min(viewportHeight, ...overlayTops);
+      const nextLayout = getAdaptiveIndexRailLayout(
+        list.getBoundingClientRect().height,
+        viewportTop,
+        viewportBottom
+      );
+      const stickyTop =
+        nextLayout.top -
+        (scrollContainerRect?.top ?? 0) -
+        (scrollContainer?.clientTop ?? 0) -
+        scrollContainerPaddingTop;
+      const nextRailLayout = { ...nextLayout, top: stickyTop };
+
+      setTrackIndexRailLayout((current) =>
+        Math.abs(current.height - nextRailLayout.height) < 0.5 &&
+        Math.abs(current.top - nextRailLayout.top) < 0.5
+          ? current
+          : nextRailLayout
+      );
+    };
+    const scheduleMeasure = () => {
+      window.cancelAnimationFrame(animationFrame);
+      animationFrame = window.requestAnimationFrame(measureRail);
+    };
+
+    measureRail();
+    window.addEventListener('resize', scheduleMeasure);
+    window.visualViewport?.addEventListener('resize', scheduleMeasure);
+
+    const resizeObserver = new ResizeObserver(scheduleMeasure);
+    const observedElements = [
+      document.getElementById('virtualized-track-list'),
+      document.querySelector<HTMLElement>('.top-navbar'),
+      document.querySelector<HTMLElement>('.page-content'),
+      document.querySelector<HTMLElement>('.play-bar'),
+      document.querySelector<HTMLElement>('.android-dock'),
+    ];
+    observedElements.forEach((element) => {
+      if (element) resizeObserver.observe(element);
+    });
+
+    const overlays = observedElements
+      .slice(3)
+      .filter((element): element is HTMLElement => !!element);
+    overlays.forEach((overlay) => {
+      overlay.addEventListener('transitionend', scheduleMeasure);
+    });
+    const mutationObserver = new MutationObserver(scheduleMeasure);
+    [document.querySelector<HTMLElement>('.app'), ...overlays].forEach((element) => {
+      if (element) {
+        mutationObserver.observe(element, {
+          attributes: true,
+          attributeFilter: ['class', 'style'],
+        });
+      }
+    });
+
+    return () => {
+      window.cancelAnimationFrame(animationFrame);
+      window.removeEventListener('resize', scheduleMeasure);
+      window.visualViewport?.removeEventListener('resize', scheduleMeasure);
+      resizeObserver.disconnect();
+      overlays.forEach((overlay) => {
+        overlay.removeEventListener('transitionend', scheduleMeasure);
+      });
+      mutationObserver.disconnect();
+    };
+  }, [trackIndexEntries.length]);
 
   useEffect(() => {
     if (!requestedTrackId) return undefined;
@@ -373,17 +475,10 @@ const TracksPage = ({
             <h1>{isAndroidApp ? 'Songs' : 'Tracks'}</h1>
             <p className='track-count'>{tracks.length} tracks</p>
           </div>
-          <button
-            className='shuffle-play-button'
-            type='button'
+          <ShufflePlayButton
             disabled={tracks.length === 0 || isLoading}
             onClick={() => onShufflePlay(sortedTracks)}
-          >
-            <span className='material-symbols-outlined' aria-hidden='true'>
-              shuffle
-            </span>
-            Shuffle &amp; Play
-          </button>
+          />
         </header>
 
         {libraryError && (
@@ -465,36 +560,40 @@ const TracksPage = ({
               <span aria-hidden='true' />
             </div>
 
-            <TrackQueueContextMenu
-              tracks={sortedTracks}
-              onQueueTracks={onQueueTracks}
-              playlists={playlists}
-              onAddTracksToPlaylist={onAddTracksToPlaylist}
-              onEditTrack={isDesktopApp ? onEditTrack : undefined}
-              onSyncTrack={isDesktopApp ? onSyncTrack : undefined}
-            >
-              <VirtualizedTrackRows
+            <div className='track-list-index-region'>
+              <TrackQueueContextMenu
                 tracks={sortedTracks}
-                selectedTrackId={selectedTrackId}
-                searchTargetTrackId={requestedTrackId}
-                isPlaying={isPlaying}
-                onPlayTrack={onPlayTrack}
-                onVisibleIndexChange={updateActiveIndex}
-              />
-            </TrackQueueContextMenu>
+                onQueueTracks={onQueueTracks}
+                playlists={playlists}
+                onAddTracksToPlaylist={onAddTracksToPlaylist}
+                onEditTrack={isDesktopApp ? onEditTrack : undefined}
+                onSyncTrack={isDesktopApp ? onSyncTrack : undefined}
+              >
+                <VirtualizedTrackRows
+                  tracks={sortedTracks}
+                  selectedTrackId={selectedTrackId}
+                  searchTargetTrackId={requestedTrackId}
+                  isPlaying={isPlaying}
+                  onPlayTrack={onPlayTrack}
+                  onVisibleIndexChange={updateActiveIndex}
+                />
+              </TrackQueueContextMenu>
+              {trackIndexEntries.length > 0 && (
+                <AlphaNumericIndex
+                  entries={trackIndexEntries}
+                  ariaLabel='Track list index'
+                  scrollContainerSelector='.page-content'
+                  stickyWithinContainer
+                  railHeight={trackIndexRailLayout.height}
+                  stickyTop={trackIndexRailLayout.top}
+                  activeTargetId={activeIndexTargetId}
+                  onJumpToEntry={jumpToTrackIndex}
+                />
+              )}
+            </div>
           </>
         )}
       </div>
-      {trackIndexEntries.length > 0 && (
-        <AlphaNumericIndex
-          entries={trackIndexEntries}
-          ariaLabel='Track list index'
-          scrollContainerSelector='.page-content'
-          viewportFixed
-          activeTargetId={activeIndexTargetId}
-          onJumpToEntry={jumpToTrackIndex}
-        />
-      )}
     </div>
   );
 };

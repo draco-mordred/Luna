@@ -16,6 +16,24 @@
   color: var(--text-primary);
 }
 
+.composer-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.composer-list-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.composer-list-actions > .shuffle-play-button-anchor {
+  position: static;
+}
+
 .composer-count {
   font-size: 0.95rem;
   color: var(--text-tertiary);
@@ -198,6 +216,14 @@
 @media (max-width: 600px) {
   .composer-page {
     padding: 16px;
+  }
+
+  .composer-list-header {
+    align-items: flex-start;
+  }
+
+  .composer-list-actions {
+    flex-wrap: wrap;
   }
   
   .page-header h1 {

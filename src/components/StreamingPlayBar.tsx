@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Track } from '../services/MusicLibrary';
 import type { PlayerWindowMode } from '../types/electron';
 import { useArtistImage } from '../services/artistImages';
-import { splitArtistCredits } from '../utils/artistCredits';
+import { getArtistGroupNames } from '../utils/artistCredits';
 import { useArtworkContrastTargets } from '../hooks/useArtworkContrastTargets';
 import AudioOutputSelector from './PlayBar/AudioOutputSelector';
 import './StreamingPlayBar.css';
@@ -75,7 +75,7 @@ const StreamingPlayBar = ({
   const duration = trackDuration.trackId === track.id ? trackDuration.duration : track.duration;
   const [showLyrics, setShowLyrics] = useState(false);
   const nowPlayingContrastRef = useRef<HTMLElement>(null);
-  const primaryArtist = splitArtistCredits(track.artist)[0] ?? '';
+  const primaryArtist = getArtistGroupNames(track.artist, track.albumArtist)[0] ?? '';
   const { imageUrl: artistImageUrl } = useArtistImage(primaryArtist, {
     enabled: playerWindowMode !== 'normal',
     allowDownload: false,
@@ -230,6 +230,7 @@ const StreamingPlayBar = ({
           </span>
           <input
             type='range'
+            name='streaming-playbar-volume'
             aria-label='Volume'
             min='0'
             max='1'
@@ -307,6 +308,7 @@ const StreamingPlayBar = ({
         <span>{formatTime(currentTime)}</span>
         <input
           type='range'
+          name='streaming-playbar-track-progress'
           aria-label='Seek track'
           min='0'
           max={actualDuration || 0}

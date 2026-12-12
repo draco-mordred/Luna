@@ -3,11 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import type { Track } from '../services/MusicLibrary';
 import AlphaNumericIndex, { buildAlphaNumericIndex } from '../components/AlphaNumericIndex';
 import CollectionContextMenu from '../components/CollectionContextMenu';
+import ShufflePlayButton from '../components/ShufflePlayButton';
 import {
   getLibraryItemHash,
   getLibraryItemPath,
   useScrollToLibraryItem,
 } from '../utils/libraryNavigation';
+import { getAlbumArtistName } from '../utils/artistCredits';
 import { sortCollectionTracks } from '../utils/sortCollectionTracks';
 import { compareAlphaNumericFirst } from '../utils/alphaNumericSort';
 import { useAndroidAlbumArtwork } from '../hooks/useAndroidAlbumArtwork';
@@ -64,7 +66,14 @@ const AlbumCard = memo(({ album, onPlayTrack, onOpen }: AlbumCardProps) => {
     >
       <div ref={elementRef} className={`album-cover ${imageUrl ? '' : 'album-cover-placeholder'}`}>
         {imageUrl ? (
-          <img src={imageUrl} alt={`${album.name} cover`} loading='lazy' decoding='async' />
+          <img
+            src={imageUrl}
+            alt={`${album.name} cover`}
+            loading='lazy'
+            decoding='async'
+            width={300}
+            height={300}
+          />
         ) : (
           <span className='material-symbols-outlined' aria-hidden='true'>
             album
@@ -135,7 +144,14 @@ const AlbumListItem = memo(({ album, index, onPlayTrack, onOpen }: AlbumListItem
           className={`album-list-cover ${imageUrl ? '' : 'album-cover-placeholder'}`}
         >
           {imageUrl ? (
-            <img src={imageUrl} alt={`${album.name} cover`} loading='lazy' decoding='async' />
+            <img
+              src={imageUrl}
+              alt={`${album.name} cover`}
+              loading='lazy'
+              decoding='async'
+              width={48}
+              height={48}
+            />
           ) : (
             <span className='material-symbols-outlined' aria-hidden='true'>
               album
@@ -205,11 +221,12 @@ const AlbumsPage = ({
   const albums = useMemo(() => {
     const albumsById = new Map<string, AlbumSummary>();
     tracks.forEach((track) => {
-      const id = `${track.album.toLocaleLowerCase()}::${track.artist.toLocaleLowerCase()}`;
+      const artist = getAlbumArtistName(track.artist, track.albumArtist);
+      const id = `${track.album.toLocaleLowerCase()}::${artist.toLocaleLowerCase()}`;
       const album = albumsById.get(id) ?? {
         id,
         name: track.album,
-        artist: track.artist,
+        artist,
         year: track.year,
         firstTrack: track,
         trackCount: 0,
@@ -262,17 +279,11 @@ const AlbumsPage = ({
             <p className='album-count'>{albums.length} albums</p>
           </div>
           <div className='header-right'>
-            <button
-              className='shuffle-play-button'
-              type='button'
+            <ShufflePlayButton
+              className='shuffle-play-button--narrow-header'
               disabled={tracks.length === 0}
               onClick={() => onShufflePlay(tracks)}
-            >
-              <span className='material-symbols-outlined' aria-hidden='true'>
-                shuffle
-              </span>
-              Shuffle &amp; Play
-            </button>
+            />
             <div className='view-mode-toggle'>
               <button
                 type='button'
@@ -304,6 +315,7 @@ const AlbumsPage = ({
               <span className='sort-label'>Sort by:</span>
               <select
                 className='sort-select'
+                name='albums-sort'
                 value={sortBy}
                 onChange={(event) => setSortBy(event.target.value as typeof sortBy)}
               >

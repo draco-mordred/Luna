@@ -50,6 +50,14 @@
   user-select: none;
 }
 
+.alpha-numeric-index--sticky {
+  position: sticky;
+  align-self: start;
+  justify-content: space-between;
+  width: 100%;
+  overflow-y: auto;
+}
+
 .alpha-numeric-index::-webkit-scrollbar {
   display: none;
 }

@@ -237,6 +237,7 @@ const PlayQueue = ({
         <label>
           <span>Add queue to playlist</span>
           <select
+            name='play-queue-playlist'
             value={selectedPlaylistId}
             onChange={(event) => setSelectedPlaylistId(event.currentTarget.value)}
             disabled={queue.length === 0 || playlists.length === 0}
@@ -260,6 +261,7 @@ const PlayQueue = ({
           <label>
             <span>New playlist</span>
             <input
+              name='play-queue-new-playlist'
               value={newPlaylistName}
               onChange={(event) => setNewPlaylistName(event.currentTarget.value)}
               placeholder='Playlist name'
@@ -351,7 +353,14 @@ const PlayQueue = ({
                   )}
                 </span>
                 {track.albumArt ? (
-                  <img src={track.albumArt} alt='' loading='lazy' decoding='async' />
+                  <img
+                    src={track.albumArt}
+                    alt=''
+                    loading='lazy'
+                    decoding='async'
+                    width={48}
+                    height={48}
+                  />
                 ) : (
                   <span className='material-symbols-outlined play-queue-art' aria-hidden='true'>
                     music_note

@@ -251,6 +251,7 @@ const PlaylistsPage = ({
             <h2>Add tracks</h2>
             <input
               type='search'
+              name='playlist-add-track-search'
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder='Search your library'

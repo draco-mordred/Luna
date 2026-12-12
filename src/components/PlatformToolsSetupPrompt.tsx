@@ -137,6 +137,7 @@ const PlatformToolsSetupPrompt = ({ enabled }: { enabled: boolean }) => {
         <label className='platform-tools-accept'>
           <input
             type='checkbox'
+            name='accept-android-sdk-terms'
             checked={acceptedTerms}
             onChange={(event) => setAcceptedTerms(event.currentTarget.checked)}
             disabled={isInstalling}

@@ -204,6 +204,7 @@ const TrackMetadataEditor = ({ track, onClose, onSave }: TrackMetadataEditorProp
               Song name
               <input
                 ref={titleInputRef}
+                name='track-title'
                 value={title}
                 onChange={(event) => setTitle(event.target.value)}
                 maxLength={300}
@@ -212,6 +213,7 @@ const TrackMetadataEditor = ({ track, onClose, onSave }: TrackMetadataEditorProp
             <label>
               Artist
               <input
+                name='track-artist'
                 value={artist}
                 onChange={(event) => setArtist(event.target.value)}
                 maxLength={300}
@@ -220,6 +222,7 @@ const TrackMetadataEditor = ({ track, onClose, onSave }: TrackMetadataEditorProp
             <label>
               Album
               <input
+                name='track-album'
                 value={album}
                 onChange={(event) => setAlbum(event.target.value)}
                 maxLength={300}
@@ -228,6 +231,7 @@ const TrackMetadataEditor = ({ track, onClose, onSave }: TrackMetadataEditorProp
             <label>
               Album artist
               <input
+                name='track-album-artist'
                 value={albumArtist}
                 onChange={(event) => setAlbumArtist(event.target.value)}
                 maxLength={300}
@@ -236,6 +240,7 @@ const TrackMetadataEditor = ({ track, onClose, onSave }: TrackMetadataEditorProp
             <label>
               Composer
               <input
+                name='track-composer'
                 value={composer}
                 onChange={(event) => setComposer(event.target.value)}
                 maxLength={300}
@@ -244,6 +249,7 @@ const TrackMetadataEditor = ({ track, onClose, onSave }: TrackMetadataEditorProp
             <label>
               Genre
               <input
+                name='track-genre'
                 value={genre}
                 onChange={(event) => setGenre(event.target.value)}
                 maxLength={150}
@@ -253,6 +259,7 @@ const TrackMetadataEditor = ({ track, onClose, onSave }: TrackMetadataEditorProp
               Year
               <input
                 type='number'
+                name='track-year'
                 min='1'
                 max='9999'
                 value={year}
@@ -263,6 +270,7 @@ const TrackMetadataEditor = ({ track, onClose, onSave }: TrackMetadataEditorProp
               Track number
               <input
                 type='number'
+                name='track-number'
                 min='1'
                 max='9999'
                 value={trackNumber}
@@ -273,6 +281,7 @@ const TrackMetadataEditor = ({ track, onClose, onSave }: TrackMetadataEditorProp
               Disc number
               <input
                 type='number'
+                name='track-disc-number'
                 min='1'
                 max='9999'
                 value={discNumber}
@@ -282,6 +291,7 @@ const TrackMetadataEditor = ({ track, onClose, onSave }: TrackMetadataEditorProp
             <label className='track-metadata-wide'>
               Comment
               <input
+                name='track-comment'
                 value={comment}
                 onChange={(event) => setComment(event.target.value)}
                 maxLength={2000}
@@ -305,6 +315,7 @@ const TrackMetadataEditor = ({ track, onClose, onSave }: TrackMetadataEditorProp
                 Choose image
                 <input
                   type='file'
+                  name='track-artwork-file'
                   accept='image/jpeg,image/png,image/webp,image/gif,image/bmp'
                   onChange={(event) => {
                     void handleArtworkChange(event.target.files?.[0]);
@@ -340,6 +351,7 @@ const TrackMetadataEditor = ({ track, onClose, onSave }: TrackMetadataEditorProp
                 Import .lrc
                 <input
                   type='file'
+                  name='track-lyrics-file'
                   accept='.lrc,text/plain'
                   onChange={(event) => {
                     void handleLyricsFileChange(event.target.files?.[0]);
@@ -348,6 +360,7 @@ const TrackMetadataEditor = ({ track, onClose, onSave }: TrackMetadataEditorProp
               </label>
             </div>
             <textarea
+              name='track-lyrics'
               value={lyrics}
               onChange={(event) => setLyrics(event.target.value)}
               rows={8}

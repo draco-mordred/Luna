@@ -11,7 +11,7 @@ import {
 import { useAndroidAlbumArtwork } from '../hooks/useAndroidAlbumArtwork';
 import { useArtistImage } from '../services/artistImages';
 import { getDominantImageColor } from '../utils/imageColors';
-import { splitArtistCredits } from '../utils/artistCredits';
+import { getAlbumArtistName, getArtistGroupNames } from '../utils/artistCredits';
 import { getLibraryItemPath } from '../utils/libraryNavigation';
 import { createMusicMix } from '../utils/musicMix';
 import { sortCollectionTracks } from '../utils/sortCollectionTracks';
@@ -143,7 +143,7 @@ const HomeArtwork = memo(
     return (
       <div ref={elementRef} className={`home-artwork ${className}`}>
         {imageUrl ? (
-          <img src={imageUrl} alt='' loading='lazy' decoding='async' />
+          <img src={imageUrl} alt='' loading='lazy' decoding='async' width={300} height={300} />
         ) : (
           <span className='material-symbols-outlined' aria-hidden='true'>
             album
@@ -174,7 +174,7 @@ const HomeArtistCard = memo(
         <button type='button' className='home-artist-card' onClick={onOpen}>
           <span className='home-artist-image'>
             {imageUrl ? (
-              <img src={imageUrl} alt='' loading='lazy' decoding='async' />
+              <img src={imageUrl} alt='' loading='lazy' decoding='async' width={110} height={110} />
             ) : (
               <span className='material-symbols-outlined' aria-hidden='true'>
                 person
@@ -315,7 +315,7 @@ const HomeTrackList = ({
           <span className='home-track-copy'>
             <strong>{track.name}</strong>
             <small>
-              {splitArtistCredits(track.artist).join(', ')} · {track.album}
+              {track.artist} · {track.album}
             </small>
           </span>
         </button>
@@ -360,15 +360,20 @@ const HomePage = ({
   const albums = useMemo(() => {
     const albumMap = new Map<string, Track[]>();
     tracks.forEach((track) => {
-      const key = `${track.album}\u0000${track.artist}`;
+      const key = `${track.album.toLocaleLowerCase()}\u0000${getAlbumArtistName(
+        track.artist,
+        track.albumArtist
+      ).toLocaleLowerCase()}`;
       albumMap.set(key, [...(albumMap.get(key) ?? []), track]);
     });
-    return Array.from(albumMap, ([key, albumTracks]) => {
+    return Array.from(albumMap, ([, albumTracks]) => {
       const sortedTracks = sortCollectionTracks(albumTracks);
+      const name = sortedTracks[0].album;
+      const artist = getAlbumArtistName(sortedTracks[0].artist, sortedTracks[0].albumArtist);
       return {
-        key,
-        name: sortedTracks[0].album,
-        artist: sortedTracks[0].artist,
+        key: `${name}\u0000${artist}`,
+        name,
+        artist,
         tracks: sortedTracks,
         lastModified: Math.max(...sortedTracks.map((track) => track.lastModified)),
         playCount: sortedTracks.reduce(
@@ -379,7 +384,19 @@ const HomePage = ({
     });
   }, [history.playCounts, tracks]);
 
-  const albumByKey = useMemo(() => new Map(albums.map((album) => [album.key, album])), [albums]);
+  const albumByKey = useMemo(() => {
+    const albumsByKey = new Map(albums.map((album) => [album.key, album]));
+    albums.forEach((album) => {
+      albumsByKey.set(
+        `${album.name.toLocaleLowerCase()}\u0000${album.artist.toLocaleLowerCase()}`,
+        album
+      );
+      album.tracks.forEach((track) => {
+        albumsByKey.set(`${track.album}\u0000${track.artist}`, album);
+      });
+    });
+    return albumsByKey;
+  }, [albums]);
   const recentlyPlayedAlbums = useMemo(
     () =>
       history.viewedAlbumKeys
@@ -398,7 +415,7 @@ const HomePage = ({
   const artists = useMemo(() => {
     const artistMap = new Map<string, { name: string; tracks: Track[] }>();
     tracks.forEach((track) => {
-      splitArtistCredits(track.artist).forEach((name) => {
+      getArtistGroupNames(track.artist, track.albumArtist).forEach((name) => {
         const key = name.toLocaleLowerCase();
         const existing = artistMap.get(key);
         artistMap.set(key, {
